@@ -294,6 +294,8 @@
   /* Compact spacing on the main (Activation) page so it fits without scrolling. */
   #p-activate .card { padding:13px 16px; }
   #p-activate .card + .card, #p-activate .grid + .card, #p-activate .card + .grid { margin-top:12px; }
+  /* #stepsCard / #wifiHint sit after a hidden sibling, so the + rules above miss them — give them their own gap. */
+  #p-activate #wifiHint:not([style*="none"]), #p-activate #stepsCard:not([style*="none"]), #p-activate #queueInfo:not([style*="none"]) { margin-top:12px; }
   #p-activate .grid { gap:12px; }
   #p-activate .sw { min-height:27px; }
   #p-activate h2 { margin-bottom:9px; }
