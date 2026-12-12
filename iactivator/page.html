@@ -266,7 +266,7 @@
   .step.pending, .step.skipped { color:var(--muted); }
 
   /* guided 1-2-3 flow stepper */
-  .flow { display:flex; align-items:center; gap:6px; margin-bottom:12px; padding:9px 18px;
+  .flow { display:flex; align-items:center; gap:6px; margin-bottom:8px; padding:9px 18px;
           background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); }
   .fstep { display:flex; align-items:center; gap:11px; flex:none; }
   .fnum { width:30px; height:30px; border-radius:50%; flex:none; display:grid; place-items:center;
@@ -293,10 +293,10 @@
   .chero p { color:var(--muted); font-size:12.5px; max-width:380px; margin:2px 0 0; line-height:1.4; }
   /* Compact spacing on the main (Activation) page so it fits without scrolling. */
   #p-activate .card { padding:13px 16px; }
-  #p-activate .card + .card, #p-activate .grid + .card, #p-activate .card + .grid { margin-top:12px; }
+  #p-activate .card + .card, #p-activate .grid + .card, #p-activate .card + .grid { margin-top:8px; }
   /* #stepsCard / #wifiHint sit after a hidden sibling, so the + rules above miss them — give them their own gap. */
-  #p-activate #wifiHint:not([style*="none"]), #p-activate #stepsCard:not([style*="none"]), #p-activate #queueInfo:not([style*="none"]) { margin-top:12px; }
-  #p-activate .grid { gap:12px; }
+  #p-activate #wifiHint:not([style*="none"]), #p-activate #stepsCard:not([style*="none"]), #p-activate #queueInfo:not([style*="none"]) { margin-top:8px; }
+  #p-activate .grid { gap:8px; }
   #p-activate .sw { min-height:27px; }
   #p-activate h2 { margin-bottom:9px; }
   /* "This iPhone has been here before" summary shown when a known device connects. */
