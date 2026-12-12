@@ -48,6 +48,7 @@ def t(s: str, **kw) -> str:
 
 # Russian source -> English. Placeholders use {named} fields filled at call sites.
 EN: dict[str, str] = {
+    "iPhone отключился от компьютера. Переподключите кабель и подождите, пока устройство снова появится в списке.": "The iPhone was disconnected from the computer. Reconnect the cable and wait for the device to appear in the list again.",
     "Служба Apple отклонила сохранение сопряжения с iPhone. Разблокируйте экран и нажмите «Доверять этому компьютеру», затем переподключите кабель. Если не поможет — перезапустите программу или компьютер.": "The Apple service refused to save the pairing with the iPhone. Unlock the screen and tap “Trust This Computer”, then reconnect the cable. If that doesn't help, restart the app or the computer.",
     # ---- language names (phone language dropdown) ----
     "Украинский": "Ukrainian", "Русский": "Russian", "Английский (США)": "English (US)",
@@ -507,6 +508,7 @@ EN: dict[str, str] = {
 
 # Russian source -> Ukrainian.
 UK: dict[str, str] = {
+    "iPhone отключился от компьютера. Переподключите кабель и подождите, пока устройство снова появится в списке.": "iPhone від'єднано від комп'ютера. Перепідключіть кабель і зачекайте, поки пристрій знову з'явиться у списку.",
     "Служба Apple отклонила сохранение сопряжения с iPhone. Разблокируйте экран и нажмите «Доверять этому компьютеру», затем переподключите кабель. Если не поможет — перезапустите программу или компьютер.": "Служба Apple відхилила збереження сполучення з iPhone. Розблокуйте екран і натисніть «Довіряти цьому комп'ютеру», потім перепідключіть кабель. Якщо не допомагає — перезапустіть програму або комп'ютер.",
     # language names
     "Украинский": "Українська", "Русский": "Російська", "Английский (США)": "Англійська (США)",
@@ -967,6 +969,7 @@ UK: dict[str, str] = {
 # Russian source -> Polish. Full coverage of the English keys; anything missing still
 # falls back to English, then Russian (see t()).
 PL: dict[str, str] = {
+    "iPhone отключился от компьютера. Переподключите кабель и подождите, пока устройство снова появится в списке.": "iPhone został odłączony od komputera. Podłącz kabel ponownie i poczekaj, aż urządzenie znów pojawi się na liście.",
     "Служба Apple отклонила сохранение сопряжения с iPhone. Разблокируйте экран и нажмите «Доверять этому компьютеру», затем переподключите кабель. Если не поможет — перезапустите программу или компьютер.": "Usługa Apple odmówiła zapisania sparowania z iPhone’em. Odblokuj ekran i naciśnij „Zaufaj temu komputerowi”, a potem podłącz kabel ponownie. Jeśli to nie pomoże — uruchom ponownie program lub komputer.",
     "Украинский": "ukraiński",
     "Русский": "rosyjski",
@@ -1415,6 +1418,7 @@ PL: dict[str, str] = {
 
 # Russian source -> Spanish. Full coverage of the English keys.
 ES: dict[str, str] = {
+    "iPhone отключился от компьютера. Переподключите кабель и подождите, пока устройство снова появится в списке.": "El iPhone se desconectó del ordenador. Vuelve a conectar el cable y espera a que el dispositivo aparezca de nuevo en la lista.",
     "Служба Apple отклонила сохранение сопряжения с iPhone. Разблокируйте экран и нажмите «Доверять этому компьютеру», затем переподключите кабель. Если не поможет — перезапустите программу или компьютер.": "El servicio de Apple rechazó guardar el emparejamiento con el iPhone. Desbloquea la pantalla y pulsa «Confiar en este ordenador»; luego vuelve a conectar el cable. Si no ayuda, reinicia el programa o el ordenador.",
     "Украинский": "ucraniano",
     "Русский": "ruso",
@@ -1863,6 +1867,7 @@ ES: dict[str, str] = {
 
 # Russian source -> German. Full coverage of the English keys.
 DE: dict[str, str] = {
+    "iPhone отключился от компьютера. Переподключите кабель и подождите, пока устройство снова появится в списке.": "Das iPhone wurde vom Computer getrennt. Schließe das Kabel erneut an und warte, bis das Gerät wieder in der Liste erscheint.",
     "Служба Apple отклонила сохранение сопряжения с iPhone. Разблокируйте экран и нажмите «Доверять этому компьютеру», затем переподключите кабель. Если не поможет — перезапустите программу или компьютер.": "Der Apple-Dienst hat das Speichern der Kopplung mit dem iPhone abgelehnt. Entsperre den Bildschirm und tippe auf „Diesem Computer vertrauen“, dann schließe das Kabel erneut an. Hilft das nicht, starte das Programm oder den Computer neu.",
     "Украинский": "Ukrainisch",
     "Русский": "Russisch",

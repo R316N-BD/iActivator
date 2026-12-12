@@ -55,6 +55,15 @@ class DeviceStateHint(unittest.TestCase):
         self.assertIn("не готов", hint.lower())
         self.assertTrue(core._is_transient_usbmux(str(e)))
 
+    def test_device_gone_is_recognised(self):
+        # The iPhone was unplugged between being listed and the check running.
+        e = Exception("Device not found: usbmux has no device matching udid 00008130-000E59411A0B803A")
+        hint = core.device_state_hint(e)
+        self.assertIsNotNone(hint)
+        self.assertTrue(core._is_device_gone(str(e)))
+        i18n.set_lang("en")
+        self.assertIn("disconnected", core.device_state_hint(e).lower())
+
     def test_savepairrecord_rejection_is_recognised(self):
         # Issue #10: usbmuxd refuses to persist the pair record ("rejected the SavePairRecord request").
         e = Exception("usbmuxd rejected the SavePairRecord request")
@@ -68,6 +77,7 @@ class DeviceStateHint(unittest.TestCase):
         self.assertIsNone(core.device_state_hint(Exception("totally unexpected failure")))
         self.assertFalse(core._is_transient_usbmux("totally unexpected failure"))
         self.assertFalse(core._is_pair_save_rejection("totally unexpected failure"))
+        self.assertFalse(core._is_device_gone("totally unexpected failure"))
 
     def test_hint_is_translated(self):
         i18n.set_lang("en")

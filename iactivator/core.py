@@ -206,6 +206,9 @@ def device_state_hint(e: BaseException) -> Optional[str]:
     if "com.apple.mobile.restored" in text or "incorrect mode returned" in text:
         return t("iPhone в режиме восстановления или ещё загружается. Дождитесь, пока он "
                  "полностью загрузится (экран «Привет» или рабочий стол), и подключите снова.")
+    if _is_device_gone(text):
+        return t("iPhone отключился от компьютера. Переподключите кабель и подождите, пока "
+                 "устройство снова появится в списке.")
     if ("is not paired" in text or "does not allow reading this value" in text
             or ("pairing" in text and ("denied" in text or "dialog" in text))):
         return t("iPhone не сопряжён с этим компьютером. Разблокируйте экран и при запросе "
@@ -226,6 +229,14 @@ def _is_transient_usbmux(text: str) -> bool:
     two, so it is retried, and if it still fails it gets a calm hint instead of a traceback."""
     text = text.lower()
     return "usbmuxd rejected the connect request" in text or "connectionfailed" in text
+
+
+def _is_device_gone(text: str) -> bool:
+    """The iPhone was unplugged (or dropped off USB) between being listed and the operation,
+    so usbmux no longer has it ("Device not found: usbmux has no device matching udid …").
+    An expected state, not a crash — show a calm hint instead of a red error."""
+    text = text.lower()
+    return "has no device matching udid" in text or "no device matching" in text
 
 
 def _is_pair_save_rejection(text: str) -> bool:
