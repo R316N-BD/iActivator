@@ -400,6 +400,14 @@
     .badge { animation: fadeUp .3s var(--ease-out) both; }
     @keyframes fadeUp { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
 
+    /* New blocks reveal softly instead of popping in. */
+    #stepsCard[style*="display: "], #stepsCard:not([style*="none"]) { animation: fadeUp .32s var(--ease-out) both; }
+    #devHistHint:not([style*="none"]) { animation: slideDown .34s var(--ease-out) both; }
+    @keyframes slideDown { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:none; } }
+    .step { animation: fadeUp .26s var(--ease-out) both; }
+    .step:nth-child(2){animation-delay:.04s} .step:nth-child(3){animation-delay:.08s}
+    .step:nth-child(4){animation-delay:.12s} .step:nth-child(5){animation-delay:.16s} .step:nth-child(6){animation-delay:.2s}
+
     .info .bring { animation: fillRing .9s var(--ease-out) .05s both; }
     @keyframes fillRing { from { --p:0; } }
 
@@ -3794,10 +3802,16 @@ function renderQueue(res) {
   box.style.display = parts.length && (res.queue || []).length ? "" : "none";
   box.innerHTML = parts.join(" · ");
 }
+let _stepsSig = "";
 function renderSteps(steps) {
   const card = $("stepsCard");
-  if (!steps || !steps.length) { card.style.display = "none"; return; }
+  if (!steps || !steps.length) { card.style.display = "none"; _stepsSig = ""; return; }
   card.style.display = "";
+  // Rebuild only when something actually changed — pollLog runs ~every 0.7s, and re-writing the
+  // same markup each tick would restart the step/check animations and make the list flicker.
+  const sig = JSON.stringify(steps);
+  if (sig === _stepsSig) return;
+  _stepsSig = sig;
   $("steps").innerHTML = steps.map(s => {
     const [icon, color] = STEP_ICONS[s.status] || STEP_ICONS.pending;
     const cls = "step " + s.status + (s.status === "run" ? " spinning" : "");
