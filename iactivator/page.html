@@ -266,7 +266,7 @@
   .step.pending, .step.skipped { color:var(--muted); }
 
   /* guided 1-2-3 flow stepper */
-  .flow { display:flex; align-items:center; gap:6px; margin-bottom:16px; padding:14px 20px;
+  .flow { display:flex; align-items:center; gap:6px; margin-bottom:12px; padding:9px 18px;
           background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); }
   .fstep { display:flex; align-items:center; gap:11px; flex:none; }
   .fnum { width:30px; height:30px; border-radius:50%; flex:none; display:grid; place-items:center;
@@ -286,11 +286,23 @@
   @media (max-width:620px) { .flow { padding:12px 14px; gap:4px; } .fl small { display:none; } .fl b { font-size:12px; } .fstep { gap:8px; } }
 
   /* connect hero (shown until an iPhone is plugged in) */
-  .chero { display:flex; flex-direction:column; align-items:center; text-align:center; gap:3px; padding:24px 18px 20px; }
-  .chero-art { width:84px; height:84px; margin-bottom:8px; color:var(--accent); }
+  .chero { display:flex; flex-direction:column; align-items:center; text-align:center; gap:2px; padding:12px 16px 10px; }
+  .chero-art { width:52px; height:52px; margin-bottom:3px; color:var(--accent); }
   .chero-art svg { width:100%; height:100%; }
-  .chero b { font-size:16px; }
-  .chero p { color:var(--muted); font-size:13px; max-width:380px; margin:3px 0 0; line-height:1.45; }
+  .chero b { font-size:15px; }
+  .chero p { color:var(--muted); font-size:12.5px; max-width:380px; margin:2px 0 0; line-height:1.4; }
+  /* Compact spacing on the main (Activation) page so it fits without scrolling. */
+  #p-activate .card { padding:13px 16px; }
+  #p-activate .card + .card, #p-activate .grid + .card, #p-activate .card + .grid { margin-top:12px; }
+  #p-activate .grid { gap:12px; }
+  #p-activate .sw { min-height:27px; }
+  #p-activate h2 { margin-bottom:9px; }
+  /* "This iPhone has been here before" summary shown when a known device connects. */
+  .devhist { display:flex; gap:9px; align-items:flex-start; margin:10px 0 2px; padding:9px 12px; border-radius:12px;
+             background:var(--accent-soft); border:1px solid color-mix(in srgb, var(--accent) 22%, var(--line)); font-size:13px; }
+  .devhist > svg { width:16px; height:16px; color:var(--accent-ink); flex:none; margin-top:1px; }
+  .devhist .dh-when { color:var(--muted); font-size:12px; }
+  .devhist .bat-trend { margin-top:5px; }
 
   /* confirm-before-run preview */
   .modal { position:fixed; inset:0; background:#00000066; display:none; align-items:center; justify-content:center; padding:20px; z-index:50; }
@@ -517,6 +529,7 @@
         <button class="report-btn" title="Проверить iPhone и сохранить PDF-отчёт с датой и временем"><svg><use href="#i-file"/></svg>PDF-отчёт</button>
         <button class="passport-btn" title="Паспорт устройства одной страницей для продажи: модель, память, батарея, IMEI и статус активации"><svg><use href="#i-file"/></svg>Паспорт</button>
       </div>
+      <div id="devHistHint" class="devhist" style="display:none"></div>
       <div id="connectHero" class="chero">
         <div class="chero-art"><svg viewBox="0 0 120 96" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
           <rect x="64" y="14" width="42" height="74" rx="9"/>
@@ -1058,6 +1071,8 @@ try {
 } catch {}
 if (LITE) document.documentElement.classList.add("lite");
 const T_EN = {
+  "Впервые подключён": "First connected",
+  "Этот iPhone уже был у вас": "You've seen this iPhone before",
   // sidebar / nav
   "Активация": "Activation", "Диагностика": "Diagnostics", "История": "History",
   "Журнал": "Journal", "Настройки": "Settings", "О программе": "About",
@@ -1385,6 +1400,8 @@ const T_EN = {
 
 };
 const T_UK = {
+  "Впервые подключён": "Вперше підключено",
+  "Этот iPhone уже был у вас": "Цей iPhone уже був у вас",
   "Активация": "Активація", "Диагностика": "Діагностика", "История": "Історія",
   "Журнал": "Журнал", "Настройки": "Налаштування", "О программе": "Про програму",
   "Состояние подключения": "Стан підключення", "Нет устройства": "Немає пристрою",
@@ -1705,6 +1722,8 @@ function cap(s) { return (LANG === "en" || LANG === "pl") && s ? String(s).repla
 // Any language falls back to English for strings it has not translated yet.
 // Core UI in more languages; anything missing falls back to English.
 const T_PL = {
+  "Впервые подключён": "Pierwsze podłączenie",
+  "Этот iPhone уже был у вас": "Ten iPhone już u ciebie był",
   "Позже": "Później",
   "Что нового": "Co nowego",
   "рекомендуем установить сейчас": "zalecamy zainstalować teraz",
@@ -2128,6 +2147,8 @@ const T_PL = {
 
 };
 const T_ES = {
+  "Впервые подключён": "Primera conexión",
+  "Этот iPhone уже был у вас": "Ya has visto este iPhone antes",
   "Позже": "Más tarde",
   "Что нового": "Novedades",
   "рекомендуем установить сейчас": "recomendamos instalarla ahora",
@@ -2551,6 +2572,8 @@ const T_ES = {
 
 };
 const T_DE = {
+  "Впервые подключён": "Erstmals verbunden",
+  "Этот iPhone уже был у вас": "Dieses iPhone war schon bei dir",
   "Позже": "Später",
   "Что нового": "Was ist neu",
   "рекомендуем установить сейчас": "wir empfehlen, jetzt zu installieren",
@@ -3350,6 +3373,7 @@ async function _pollDevices(full) {
     setConn("");
     if (cur) {
       $("info").innerHTML = ""; $("badges").innerHTML = ""; info = null;
+      const dh = $("devHistHint"); if (dh) { dh.style.display = "none"; dh.innerHTML = ""; }
       api("/api/journal", { text: "iPhone отключён", serial: cur }).catch(() => {});
     }
     return;
@@ -3368,8 +3392,25 @@ async function onDevice(isNew) {
   $("checkResults").textContent = T("Нажмите «Проверить».");
   await loadInfo(isNew);
   await loadLocks(isNew);
-  loadHistory();
+  await loadHistory();
+  renderDevHist(serial);
   if (isNew) addLog(T("Данные устройства прочитаны"), "debug");
+}
+
+// When a phone that has been here on an earlier day connects, show a short summary from its
+// history — so "bad battery" or a drop in capacity since last time is noticed right away.
+function renderDevHist(serial) {
+  const el = $("devHistHint");
+  if (!el) return;
+  const rec = hist.devices.find(x => (x.id || x.serial) === serial);
+  const p = n => String(n).padStart(2, "0");
+  const d = new Date(), today = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  const seen = rec && rec.first_seen && rec.first_seen.slice(0, 10) < today;  // returning from an earlier day
+  if (!seen) { el.style.display = "none"; el.innerHTML = ""; return; }
+  const when = `<span class="dh-when">${T("Впервые подключён")}: ${esc(rec.first_seen.slice(0, 10))}</span>`;
+  const trend = batteryTrend(rec.battery_log);  // sparkline + "Батарея X%→Y% · ёмкость снизилась", if any
+  el.innerHTML = `<svg><use href="#i-clock"/></svg><div><b>${T("Этот iPhone уже был у вас")}</b> · ${when}${trend}</div>`;
+  el.style.display = "";
 }
 
 async function loadInfo(record) {
