@@ -326,6 +326,15 @@
   .plist .r .k { width:168px; flex:none; color:var(--muted); }
   .plist .r .v { flex:1; font-weight:600; word-break:break-word; } .plist .r .v.off { color:var(--muted); font-weight:400; }
   .modal .foot { display:flex; gap:10px; justify-content:flex-end; margin-top:16px; }
+  /* Centered dialogs ease in instead of snapping; the lock dialog pops a touch more to draw the eye. */
+  @media (prefers-reduced-motion: no-preference) {
+    .modal.on { animation: modalFade .2s ease both; }
+    .modal.on .box { animation: modalPop .3s var(--ease-out) both; }
+    #appleLogin.on.lockpop .box { animation: lockPop .42s var(--ease-out) both; }
+  }
+  @keyframes modalFade { from { opacity:0; } to { opacity:1; } }
+  @keyframes modalPop { from { opacity:0; transform:translateY(10px) scale(.97); } to { opacity:1; transform:none; } }
+  @keyframes lockPop { 0% { opacity:0; transform:translateY(16px) scale(.9); } 55% { transform:translateY(0) scale(1.02); } 100% { opacity:1; transform:none; } }
   #appleLoginForm .fld { display:flex; flex-direction:column; gap:4px; margin-bottom:10px; }
   #appleLoginForm .fld span { font-size:12px; color:var(--muted); }
   #appleLoginForm input { width:100%; }
@@ -3522,13 +3531,15 @@ function showAppleStep(step) {
     $("appleLoginDesc").textContent = T("Нужен прежний код-пароль этого iPhone. Вводится на самом телефоне.");
   }
 }
-function openAppleLogin() {
+function openAppleLogin(pop) {
   const serial = $("device").value;
   if (!serial) return alert(T("Подключите iPhone кабелем."));
   $("appleLoginErr").style.display = "none";
   $("appleLoginForm").innerHTML = "";
   showAppleStep("choose");
-  $("appleLogin").classList.add("on");
+  const m = $("appleLogin");
+  m.classList.toggle("lockpop", !!pop);  // stronger pop when it opens itself on a detected lock
+  m.classList.add("on");
 }
 async function startAppleFlow() {
   const serial = $("device").value;
@@ -3553,7 +3564,7 @@ async function submitAppleLogin() {
   } finally { btn.disabled = false; }
 }
 function closeAppleLogin() {
-  $("appleLogin").classList.remove("on");
+  $("appleLogin").classList.remove("on", "lockpop");
   $("appleLoginForm").innerHTML = "";
   api("/api/activation/applelogin/cancel", {});
 }
@@ -3565,11 +3576,16 @@ $("appleLoginDone").onclick = () => { closeAppleLogin(); onDevice(false); };
 $("appleLoginSubmit").onclick = submitAppleLogin;
 $("appleLoginForm").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); submitAppleLogin(); } });
 $("appleLoginCancel").onclick = closeAppleLogin;
-$("lockOfferBtn").onclick = openAppleLogin;
+$("lockOfferBtn").onclick = () => openAppleLogin(true);
 
-// Activation ran into Activation Lock -> surface the legitimate owner sign-in right on the main page.
+// Activation ran into Activation Lock -> surface the legitimate owner sign-in. The banner stays as a
+// persistent entry point; the first time the lock is seen we also pop the centered dialog so it is
+// not missed (but never on top of another open dialog, and only once per lock episode).
+let _lockShown = false;
 function toggleLockOffer(serial) {
   $("lockOffer").style.display = serial ? "" : "none";
+  if (!serial) { _lockShown = false; return; }
+  if (!_lockShown && !document.querySelector(".modal.on")) { _lockShown = true; openAppleLogin(true); }
 }
 
 // ---------- settings ----------
