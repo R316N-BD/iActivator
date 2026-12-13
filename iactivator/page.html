@@ -117,6 +117,14 @@
   .info:empty { display:none; }
   .info span { display:block; color:var(--muted); font-size:11px; margin-bottom:1px; }
   .info b { font-weight:600; }
+  /* click a serial / IMEI / model to copy it */
+  .info b.cp { cursor:pointer; border-radius:5px; margin:-1px -4px; padding:1px 4px; transition:background .15s, color .15s;
+    --copy-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8.5' y='8.5' width='11' height='11' rx='2'/%3E%3Cpath d='M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5'/%3E%3C/svg%3E"); }
+  .info b.cp:hover { background:var(--accent-soft); color:var(--accent-ink); }
+  .info b.cp::after { content:""; display:inline-block; width:12px; height:12px; margin-left:5px; vertical-align:-1px; opacity:.4;
+    background:currentColor; -webkit-mask:var(--copy-ic) center/contain no-repeat; mask:var(--copy-ic) center/contain no-repeat; }
+  .info b.cp.copied { background:var(--good); color:#fff; }
+  .info b.cp.copied::after { opacity:1; --copy-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l4 4L19 7'/%3E%3C/svg%3E"); }
   .badges { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
   .badges:empty { display:none; }
   .badge { display:flex; gap:8px; align-items:flex-start; padding:7px 11px; border-radius:10px; background:var(--field); max-width:100%; }
@@ -231,6 +239,10 @@
   /* action bar */
   .bar { border-top:1px solid var(--line); background:var(--card); padding:10px 24px; display:flex; gap:10px; align-items:center; }
   .bar .status { flex:1; min-width:0; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; }
+  /* "today" tally — a quiet pill at the far end of the run bar, a glance at the shift's result */
+  .bar .today { flex:none; display:inline-flex; align-items:center; gap:6px; padding:4px 11px; border-radius:999px; cursor:pointer;
+    background:var(--accent-soft); color:var(--accent-ink); font-size:12px; font-weight:600; white-space:nowrap; }
+  .bar .today b { font-weight:700; }
   .spin { width:14px; height:14px; border:2px solid var(--line); border-top-color:var(--accent); border-radius:50%; animation:r .8s linear infinite; display:none; flex:none; }
   .busy .spin { display:block; }
   @keyframes r { to { transform:rotate(360deg); } }
@@ -420,9 +432,11 @@
 
   /* success celebration overlay */
   .celebrate { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; z-index:60; }
-  .celebrate .ring { width:96px; height:96px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  .celebrate .ring { position:relative; width:96px; height:96px; border-radius:50%; display:flex; align-items:center; justify-content:center;
     background:color-mix(in srgb, var(--good) 22%, transparent); }
   .celebrate svg { width:54px; height:54px; stroke:var(--good); stroke-width:3.2; fill:none; }
+  .celebrate .confetti { position:absolute; inset:0; }
+  .celebrate .confetti i { position:absolute; left:50%; top:50%; width:8px; height:8px; border-radius:2px; opacity:0; }
 
   @media (prefers-reduced-motion: no-preference) {
     .page.on { animation: pageIn .28s var(--ease-out); }
@@ -498,6 +512,12 @@
     @keyframes ringPop { 0% { transform:scale(.3); opacity:0; } 60% { transform:scale(1.08); opacity:1; } 100% { transform:scale(1); } }
     @keyframes ringFade { to { opacity:0; transform:scale(1.12); } }
     @keyframes drawCheck { to { stroke-dashoffset:0; } }
+    .celebrate .confetti i { animation: confettiFly .95s cubic-bezier(.2,.7,.3,1) var(--delay,0ms) forwards; }
+    @keyframes confettiFly {
+      0% { opacity:0; transform:translate(-50%,-50%) rotate(var(--a,0deg)) translateX(0) rotate(0); }
+      15% { opacity:1; }
+      100% { opacity:0; transform:translate(-50%,-50%) rotate(var(--a,0deg)) translateX(var(--d,90px)) rotate(320deg); }
+    }
   }
 
   /* Economy mode (Settings → "Экономный режим"): for weak / old PCs such as a 2nd-gen Core i5.
@@ -982,6 +1002,7 @@
   <button class="primary" id="start"><svg><use href="#i-play"/></svg>Запустить</button>
   <i class="spin"></i>
   <div class="status" id="status" title="Открыть журнал">Готово</div>
+  <div class="today" id="todayBadge" title="Активировано за сегодня — открыть историю" hidden></div>
 </div>
 </div>
 
@@ -1335,6 +1356,9 @@ const T_EN = {
     "The app does not bypass Activation Lock: an iPhone tied to someone else's Apple ID must be removed from the owner's account.",
   // action bar / preview
   "Запустить": "Run", "Готово": "Done", "Открыть журнал": "Open the journal",
+  "Скопировано": "Copied",
+  "Нажмите, чтобы скопировать": "Click to copy",
+  "Активировано за сегодня — открыть историю": "Activated today — open History",
   "Проверьте перед запуском": "Check before running",
   "Эти настройки будут применены к подключённому iPhone. Данные устройства не стираются.":
     "These settings will be applied to the connected iPhone. The device's data is not erased.",
@@ -1667,6 +1691,9 @@ const T_UK = {
   "Программа не обходит Блокировку активации: iPhone, привязанный к чужому Apple ID, нужно снять с аккаунта владельца.":
     "Програма не обходить Блокування активації: iPhone, прив'язаний до чужого Apple ID, потрібно зняти з акаунта власника.",
   "Запустить": "Запустити", "Готово": "Готово", "Открыть журнал": "Відкрити журнал",
+  "Скопировано": "Скопійовано",
+  "Нажмите, чтобы скопировать": "Натисніть, щоб скопіювати",
+  "Активировано за сегодня — открыть историю": "Активовано за сьогодні — відкрити історію",
   "Проверьте перед запуском": "Перевірте перед запуском",
   "Эти настройки будут применены к подключённому iPhone. Данные устройства не стираются.":
     "Ці налаштування буде застосовано до підключеного iPhone. Дані пристрою не стираються.",
@@ -1874,6 +1901,9 @@ const T_PL = {
   "Подключите iPhone кабелем": "Podłącz iPhone’a kablem",
   "Разблокируйте экран телефона и нажмите «Доверять». Устройство появится здесь само.": "Odblokuj ekran telefonu i naciśnij „Zaufaj”. Urządzenie pojawi się tutaj samo.",
   "Готово": "Gotowe",
+  "Скопировано": "Skopiowano",
+  "Нажмите, чтобы скопировать": "Kliknij, aby skopiować",
+  "Активировано за сегодня — открыть историю": "Aktywowane dzisiaj — otwórz historię",
   "Запустить": "Uruchom",
   "Обновить": "Odśwież",
   "Проверить": "Sprawdź",
@@ -2311,6 +2341,9 @@ const T_ES = {
   "Подключите iPhone кабелем": "Conecta tu iPhone con un cable",
   "Разблокируйте экран телефона и нажмите «Доверять». Устройство появится здесь само.": "Desbloquea la pantalla del teléfono y toca «Confiar». El dispositivo aparecerá aquí solo.",
   "Готово": "Listo",
+  "Скопировано": "Copiado",
+  "Нажмите, чтобы скопировать": "Haz clic para copiar",
+  "Активировано за сегодня — открыть историю": "Activados hoy — abrir el historial",
   "Запустить": "Iniciar",
   "Обновить": "Actualizar",
   "Проверить": "Comprobar",
@@ -2748,6 +2781,9 @@ const T_DE = {
   "Подключите iPhone кабелем": "iPhone mit einem Kabel anschließen",
   "Разблокируйте экран телефона и нажмите «Доверять». Устройство появится здесь само.": "Entsperre den Bildschirm des Telefons und tippe auf „Vertrauen“. Das Gerät erscheint hier von selbst.",
   "Готово": "Fertig",
+  "Скопировано": "Kopiert",
+  "Нажмите, чтобы скопировать": "Zum Kopieren klicken",
+  "Активировано за сегодня — открыть историю": "Heute aktiviert — Verlauf öffnen",
   "Запустить": "Starten",
   "Обновить": "Aktualisieren",
   "Проверить": "Prüfen",
@@ -3420,9 +3456,38 @@ function celebrateSuccess() {
   if (reduceMotion()) return;
   const el = document.createElement("div");
   el.className = "celebrate";
-  el.innerHTML = `<div class="ring"><svg viewBox="0 0 52 52"><path d="M14 27l8 7 16-18"/></svg></div>`;
+  const confetti = Array.from({ length: 14 }, (_, i) => {
+    const a = (i / 14) * 360 + (Math.random() * 20 - 10);          // spread around the ring
+    const d = 70 + Math.random() * 60;                              // how far each piece flies
+    const hue = [20, 145, 205, 265][i % 4];                         // orange / green / blue / violet
+    return `<i style="--a:${a}deg;--d:${d}px;--delay:${(Math.random() * 90).toFixed(0)}ms;background:hsl(${hue} 85% 58%)"></i>`;
+  }).join("");
+  el.innerHTML = `<div class="ring"><svg viewBox="0 0 52 52"><path d="M14 27l8 7 16-18"/></svg><div class="confetti">${confetti}</div></div>`;
   document.body.appendChild(el);
-  setTimeout(() => el.remove(), 1300);
+  setTimeout(() => el.remove(), 1400);
+}
+// A pleasant two-note chime on success, a low note on error — Web Audio, no files, no OS permission.
+let soundOn = true, _audioCtx = null;
+function playChime(ok) {
+  if (reduceMotion()) return;
+  try {
+    _audioCtx = _audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const ac = _audioCtx;
+    if (ac.state === "suspended") ac.resume();
+    const now = ac.currentTime;
+    const notes = ok ? [[659, 0], [988, .1]] : [[300, 0], [196, .16]];  // rising major / falling minor
+    for (const [f, t] of notes) {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = ok ? "sine" : "triangle";
+      o.frequency.value = f;
+      o.connect(g); g.connect(ac.destination);
+      const s = now + t;
+      g.gain.setValueAtTime(0.0001, s);
+      g.gain.linearRampToValueAtTime(0.13, s + .02);
+      g.gain.exponentialRampToValueAtTime(0.0007, s + .28);
+      o.start(s); o.stop(s + .3);
+    }
+  } catch {}
 }
 
 // ---------- devices ----------
@@ -3562,9 +3627,11 @@ async function loadInfo(record) {
   info = d;
   const act = d.activation === "Activated" ? `<span class="good">${T("Активирован")}</span>`
             : d.activation === "Unactivated" ? `<span class="warn">${T("Не активирован")}</span>` : esc(d.activation);
-  const items = [["Модель", esc(T(d.model_name) + (d.capacity ? ", " + cap(d.capacity) : ""))], ["iOS", esc(d.ios && `${d.ios} (${d.build})`)], ["Серийный №", `<span class="mono">${esc(d.serial)}</span>`],
-                 ["IMEI", `<span class="mono">${esc(d.imei)}</span>`], ["Активация", act]];
-  if (d.imei2) items.splice(4, 0, ["IMEI 2", `<span class="mono">${esc(d.imei2)}</span>`]);
+  // third element (when present) is the raw text copied on click
+  const model = T(d.model_name) + (d.capacity ? ", " + cap(d.capacity) : "");
+  const items = [["Модель", esc(model), model], ["iOS", esc(d.ios && `${d.ios} (${d.build})`)], ["Серийный №", `<span class="mono">${esc(d.serial)}</span>`, d.serial],
+                 ["IMEI", `<span class="mono">${esc(d.imei)}</span>`, d.imei], ["Активация", act]];
+  if (d.imei2) items.splice(4, 0, ["IMEI 2", `<span class="mono">${esc(d.imei2)}</span>`, d.imei2]);
   const b = d.battery;
   if (b) {
     if (b.health != null) {
@@ -3576,8 +3643,16 @@ async function loadInfo(record) {
     if (b.level != null) items.push(["Заряд", `${b.level}%${b.charging ? " ⚡" : ""}`]);
     if (b.cycles != null) items.push(["Циклы", esc(b.cycles)]);
   }
-  box.innerHTML = items.map(([k, v]) => `<div><span>${T(k)}</span><b>${v}</b></div>`).join("");
+  box.innerHTML = items.map(([k, v, c]) => `<div><span>${T(k)}</span><b${c ? ` class="cp" data-copy="${esc(c)}" title="${T("Нажмите, чтобы скопировать")}"` : ""}>${v}</b></div>`).join("");
 }
+// copy a device field (serial / IMEI / model) on click, with a short "copied" flash
+$("info").addEventListener("click", e => {
+  const el = e.target.closest("b.cp");
+  if (!el) return;
+  copyText(el.dataset.copy, T("Скопировано"));
+  el.classList.add("copied");
+  setTimeout(() => el.classList.remove("copied"), 950);
+});
 
 async function loadLocks(record) {
   const box = $("badges");
@@ -3745,7 +3820,7 @@ async function loadSettings(applyLast) {
   $("gpuAccel").checked = s.ui.gpu_accel === true;
   $("startTop").checked = s.ui.start_top === true;
   applyStartTop(s.ui.start_top === true);
-  $("notifyOn").checked = s.ui.notify !== false;
+  $("notifyOn").checked = s.ui.notify !== false; soundOn = s.ui.notify !== false;
   LABELS = Object.assign({ enabled: false, size: "40x30", qr: "text", note: false, show: {}, field: "", footer: "" }, s.ui.labels || {});
   $("lblOn").checked = LABELS.enabled; $("lblSize").value = LABELS.size; $("lblQr").value = LABELS.qr;
   $("lblNote").checked = LABELS.note; $("lblOpts").style.display = LABELS.enabled ? "" : "none";
@@ -4077,6 +4152,9 @@ async function loadHistory() {
   $("sActivated").textContent = st.activated; $("sFaulty").textContent = st.faulty;
   $("sLocked").textContent = st.locked || 0;
   $("histCount").textContent = st.total || "";
+  const tb = $("todayBadge");  // show the day's activations right on the run bar
+  if (st.today > 0) { tb.hidden = false; tb.innerHTML = `${T("Сегодня")}: <b>${st.today}</b>`; }
+  else tb.hidden = true;
   if (active) { renderHistory(); loadFilesUsage(); }
 }
 async function loadFilesUsage() {
@@ -4332,7 +4410,7 @@ $("histBody").onclick = async e => {
 async function pollLog() {
   if (document.hidden) { setTimeout(pollLog, 2000); return; }  // window hidden / in tray: don't fetch or re-render, just keep the loop alive
   try {
-    const res = await api("/api/log?since=" + logNext);
+    const res = await api("/api/log?focus=" + (document.hasFocus() ? 1 : 0) + "&since=" + logNext);
     if (res.entries.length) {
       logEntries.push(...res.entries);
       if (logEntries.length > 5000) { logEntries = logEntries.slice(-4000); renderLog(); }
@@ -4350,7 +4428,9 @@ async function pollLog() {
     $("bar").classList.toggle("busy", res.busy);
     setStage();
     if (wasBusy && !res.busy) {  // job finished: refresh state, and celebrate a clean finish
-      if (!(res.steps || []).some(s => s.status === "error")) celebrateSuccess();
+      const failed = (res.steps || []).some(s => s.status === "error");
+      if (!failed) celebrateSuccess();
+      if (soundOn && document.hasFocus()) playChime(!failed);  // the OS sound is suppressed while focused
       pollDevices(true); loadHistory();
     }
     wasBusy = res.busy;
@@ -4465,7 +4545,7 @@ async function init() {
   document.querySelectorAll("[data-line]").forEach(c => c.onchange = saveLabels);
   let lblTimer;
   ["lblField", "lblFooter"].forEach(id => $(id).oninput = () => { clearTimeout(lblTimer); lblTimer = setTimeout(saveLabels, 600); });
-  $("notifyOn").onchange = () => api("/api/settings/ui", { notify: $("notifyOn").checked });
+  $("notifyOn").onchange = () => { soundOn = $("notifyOn").checked; if (soundOn) playChime(true); api("/api/settings/ui", { notify: soundOn }); };
   $("cleanupDays").onchange = async () => {
     const days = Number($("cleanupDays").value);
     if (days && !confirm(`${T("Телефоны и файлы старше")} ${days} ${T("дней будут удалены сейчас и дальше автоматически. Продолжить?")}`)) {
@@ -4515,14 +4595,18 @@ document.addEventListener("keydown", e => {
     if (open) { const c = open.querySelector('[id$="Cancel"]'); c ? c.click() : open.classList.remove("on"); e.preventDefault(); }
     return;
   }
-  if (mod && e.key === "Enter") { e.preventDefault(); show("activate"); start(); return; }
+  if (document.querySelector(".modal.on")) return;  // a dialog is open: leave its own keys alone
+  if ((mod && e.key === "Enter") || e.key === "F5") { e.preventDefault(); show("activate"); start(); return; }
   if (mod && (e.key === "d" || e.key === "D")) { e.preventDefault(); show("check"); runCheck(); return; }
   if (mod && (e.key === "u" || e.key === "U")) { e.preventDefault(); checkUpdate(true); return; }
-  if (e.key === "F5") { e.preventDefault(); pollDevices(true); return; }
+  if (mod && (e.key === "r" || e.key === "R")) { e.preventDefault(); pollDevices(true); return; }
   if (e.altKey && e.key >= "1" && e.key <= "8") { e.preventDefault(); show(NAV_ORDER[+e.key - 1]); return; }
   if (typing) return;  // plain keys below must not disturb typing
+  if (e.key === "Enter") { e.preventDefault(); show("activate"); start(); return; }       // Enter = Run
+  if (e.key >= "1" && e.key <= "8") { e.preventDefault(); show(NAV_ORDER[+e.key - 1]); return; }  // 1–8 = sections
 });
 $("status").onclick = () => show("log");
+$("todayBadge").onclick = () => show("history");
 $("openData").onclick = () => api("/api/open-data", {});
 $("panicReader").onclick = () => api("/api/open-url", { url: "https://github.com/mr1garik/ios-panic-reader" });
 $("repoLink").onclick = () => api("/api/open-url", { url: (aboutData && aboutData.repo) || "https://github.com/mr1garik/iActivator" });

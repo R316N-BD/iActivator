@@ -155,6 +155,7 @@ class State:
         self.steps: list[dict] = []  # live activation checklist shown in the UI
         self.applelogin = None  # an owner Apple ID sign-in in progress (core.AppleIDActivation)
         self.activation_lock = ""  # serial of a phone whose activation just hit Activation Lock
+        self.web_focus_ts = 0.0  # monotonic time the open window last reported it has focus
 
     def log(self, msg: str, serial: str = "", level: str = "") -> None:
         applog.add(msg, serial, level)
@@ -279,11 +280,15 @@ async def _with_activator(serial, fn, action, detail=""):
         await fn(act)
         history.add_event(serial, action, "ok", detail)
         STATE.log(t("✅ {action}: готово за {secs} с", action=t(action), secs=f"{time.monotonic() - started:.0f}"), serial)
-        notify.phone_done(STATE.short_label(serial), action, True)
+        # When the window is open and focused the UI plays its own chime, so skip the OS sound
+        # (the tray toast still shows). When minimised / in the tray, the OS sound is the only cue.
+        focused = (time.monotonic() - STATE.web_focus_ts) < 4
+        notify.phone_done(STATE.short_label(serial), action, True, sound=not focused)
     except Exception as e:
         reason = str(e) if isinstance(e, core.UserFacingError) else (core.device_state_hint(e) or core.short_error(e))
         history.add_event(serial, action, "error", reason)
-        notify.phone_done(STATE.short_label(serial), action, False, reason)
+        focused = (time.monotonic() - STATE.web_focus_ts) < 4
+        notify.phone_done(STATE.short_label(serial), action, False, reason, sound=not focused)
         raise
     finally:
         await act.close()
@@ -465,6 +470,8 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/api/star":
             return self._send(200, {**settings.star_status(), "url": REPO})
         if self.path.startswith("/api/log"):
+            if "focus=1" in self.path:  # the window is open and focused: the UI plays its own chime
+                STATE.web_focus_ts = time.monotonic()
             entries, total = applog.since(int(self.path.partition("since=")[2] or 0))
             steps = [{**s, "name": t(s["name"]), "detail": t(s["detail"])} for s in STATE.steps]
             with STATE.lock:

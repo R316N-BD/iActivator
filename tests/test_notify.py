@@ -59,6 +59,13 @@ class MacText(unittest.TestCase):
         self.assertIn('"iPhone \\"Олег\\" \\\\ test"', cmd[2])
         self.assertIn('sound name "Glass"', cmd[2])
 
+    def test_silent_notification_omits_the_sound(self):
+        # When the window is focused the UI plays its own chime, so the OS sound is suppressed
+        # while the notification itself is still shown.
+        cmd = notify.mac_command('✅ Активация', 'iPhone', True, sound=False)
+        self.assertIn('display notification', cmd[2])
+        self.assertNotIn('sound name', cmd[2])
+
 
 if __name__ == "__main__":
     unittest.main()
