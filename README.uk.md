@@ -2,7 +2,7 @@
 
 [🇬🇧 English](README.md) · **🇺🇦 Українська** · [🇷🇺 Русский](README.ru.md)
 
-<img src="assets/social-preview-v2.png" alt="iActivator" width="820">
+<img src="assets/social-preview-uk.png" alt="iActivator" width="820">
 
 ### Активація та налаштування iPhone в один клік · Windows і macOS
 
@@ -17,7 +17,7 @@
 
 <br>
 
-<img src="assets/demo-v2.gif" alt="iActivator — активація та налаштування iPhone в один клік" width="760">
+<img src="assets/demo-uk.gif" alt="iActivator — активація та налаштування iPhone в один клік" width="760">
 
 </div>
 
@@ -60,8 +60,8 @@
 Вкладка **«Активація»** — підключаєте iPhone, обираєте мову/регіон і режим, тиснете «Запустити». Кожен крок звітує галочкою, тож видно, що саме застосувалося.
 
 <p align="center">
-  <img src="assets/screenshot-light-v2.png" width="49%" alt="iActivator — вкладка Активація, світла тема">
-  <img src="assets/screenshot-dark-v2.png" width="49%" alt="iActivator — вкладка Активація, темна тема">
+  <img src="assets/screenshot-light-uk.png" width="49%" alt="iActivator — вкладка Активація, світла тема">
+  <img src="assets/screenshot-dark-uk.png" width="49%" alt="iActivator — вкладка Активація, темна тема">
 </p>
 <p align="center"><sub>Вкладка «Активація» — світла та темна теми</sub></p>
 

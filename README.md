@@ -2,7 +2,7 @@
 
 **🇬🇧 English** · [🇺🇦 Українська](README.uk.md) · [🇷🇺 Русский](README.ru.md)
 
-<img src="assets/social-preview-v2.png" alt="iActivator" width="820">
+<img src="assets/social-preview-en.png" alt="iActivator" width="820">
 
 ### One-click iPhone activation & setup · Windows and macOS
 
@@ -17,7 +17,7 @@
 
 <br>
 
-<img src="assets/demo-v2.gif" alt="iActivator — iPhone activation and setup in one click" width="760">
+<img src="assets/demo-en.gif" alt="iActivator — iPhone activation and setup in one click" width="760">
 
 </div>
 
@@ -60,8 +60,8 @@ Activate and set up an iPhone over USB in one click — activation, language, re
 The **Activation** tab — connect the iPhone, pick language/region, choose the mode, and press Run. Each step reports back with a checkmark, so you see exactly what applied.
 
 <p align="center">
-  <img src="assets/screenshot-light-v2.png" width="49%" alt="iActivator — Activation tab, light theme">
-  <img src="assets/screenshot-dark-v2.png" width="49%" alt="iActivator — Activation tab, dark theme">
+  <img src="assets/screenshot-light-en.png" width="49%" alt="iActivator — Activation tab, light theme">
+  <img src="assets/screenshot-dark-en.png" width="49%" alt="iActivator — Activation tab, dark theme">
 </p>
 <p align="center"><sub>Activation tab — light and dark themes</sub></p>
 
