@@ -164,10 +164,12 @@ EN: dict[str, str] = {
     "Активация через серверы Apple (интернет компьютера)…":
         "Activating through Apple's servers (computer's internet)…",
     "На устройстве включена Блокировка активации (Найти iPhone). "
-    "Введите Apple ID владельца на самом iPhone или снимите устройство с аккаунта "
-    "на icloud.com/find. Программа не обходит эту блокировку.":
-        "Activation Lock (Find My) is on. Enter the owner's Apple ID on the iPhone itself, or remove "
-        "the device from the account at icloud.com/find. This app does not bypass that lock.",
+    "Войдите под Apple ID владельца по кнопке ниже, либо на самом iPhone «Разблокировать "
+    "с помощью код-пароля?» и старый код-пароль устройства (iOS 15.2+), либо снимите на "
+    "icloud.com/find. Программа не обходит эту блокировку.":
+        "Activation Lock (Find My) is on. Sign in with the owner's Apple ID using the button below, or "
+        "on the iPhone itself choose \"Unlock with Passcode?\" and enter the device's old passcode "
+        "(iOS 15.2+), or remove it at icloud.com/find. This app does not bypass that lock.",
     "Устройство активировано.": "Device activated.",
     "Не удалось активировать устройство.": "Could not activate the device.",
     "Старт: загрузка модулей заняла {sec} с": "Startup: loading modules took {sec} s",
@@ -623,11 +625,13 @@ UK: dict[str, str] = {
     "Активация через серверы Apple (интернет компьютера)…":
         "Активація через сервери Apple (інтернет комп'ютера)…",
     "На устройстве включена Блокировка активации (Найти iPhone). "
-    "Введите Apple ID владельца на самом iPhone или снимите устройство с аккаунта "
-    "на icloud.com/find. Программа не обходит эту блокировку.":
+    "Войдите под Apple ID владельца по кнопке ниже, либо на самом iPhone «Разблокировать "
+    "с помощью код-пароля?» и старый код-пароль устройства (iOS 15.2+), либо снимите на "
+    "icloud.com/find. Программа не обходит эту блокировку.":
         "На пристрої ввімкнено Блокування активації (Знайти iPhone). "
-        "Введіть Apple ID власника на самому iPhone або зніміть пристрій з акаунта "
-        "на icloud.com/find. Програма не обходить це блокування.",
+        "Увійдіть під Apple ID власника кнопкою нижче, або на самому iPhone «Розблокувати "
+        "за допомогою коду-пароля?» і старий код-пароль пристрою (iOS 15.2+), або зніміть на "
+        "icloud.com/find. Програма не обходить це блокування.",
     "Устройство активировано.": "Пристрій активовано.",
     "Не удалось активировать устройство.": "Не вдалося активувати пристрій.",
     "Старт: загрузка модулей заняла {sec} с": "Старт: завантаження модулів зайняло {sec} с",
@@ -1090,7 +1094,7 @@ PL: dict[str, str] = {
     "iPhone завершил настройку.": "iPhone zakończył konfigurację.",
     "Активация не требуется (состояние: {state}).": "Aktywacja nie jest wymagana (stan: {state}).",
     "Активация через серверы Apple (интернет компьютера)…": "Aktywacja przez serwery Apple (internet komputera)…",
-    "На устройстве включена Блокировка активации (Найти iPhone). Введите Apple ID владельца на самом iPhone или снимите устройство с аккаунта на icloud.com/find. Программа не обходит эту блокировку.": "Na urządzeniu włączona jest Blokada aktywacji (Znajdź mój iPhone). Wprowadź Apple ID właściciela bezpośrednio na iPhonie albo usuń urządzenie z konta na icloud.com/find. Program nie omija tej blokady.",
+    "На устройстве включена Блокировка активации (Найти iPhone). Войдите под Apple ID владельца по кнопке ниже, либо на самом iPhone «Разблокировать с помощью код-пароля?» и старый код-пароль устройства (iOS 15.2+), либо снимите на icloud.com/find. Программа не обходит эту блокировку.": "Na urządzeniu włączona jest Blokada aktywacji (Znajdź mój iPhone). Zaloguj się Apple ID właściciela przyciskiem poniżej, albo na samym iPhonie wybierz „Odblokuj za pomocą kodu?” i wpisz stary kod urządzenia (iOS 15.2+), albo usuń je na icloud.com/find. Program nie omija tej blokady.",
     "Устройство активировано.": "Urządzenie aktywowane.",
     "Не удалось активировать устройство.": "Nie udało się aktywować urządzenia.",
     "Старт: загрузка модулей заняла {sec} с": "Start: wczytywanie modułów zajęło {sec} s",
@@ -1539,7 +1543,7 @@ ES: dict[str, str] = {
     "iPhone завершил настройку.": "El iPhone terminó la configuración.",
     "Активация не требуется (состояние: {state}).": "No se requiere activación (estado: {state}).",
     "Активация через серверы Apple (интернет компьютера)…": "Activando a través de los servidores de Apple (internet del ordenador)…",
-    "На устройстве включена Блокировка активации (Найти iPhone). Введите Apple ID владельца на самом iPhone или снимите устройство с аккаунта на icloud.com/find. Программа не обходит эту блокировку.": "El dispositivo tiene activado el Bloqueo de activación (Buscar mi iPhone). Introduce el Apple ID del propietario en el propio iPhone o elimina el dispositivo de la cuenta en icloud.com/find. El programa no omite ese bloqueo.",
+    "На устройстве включена Блокировка активации (Найти iPhone). Войдите под Apple ID владельца по кнопке ниже, либо на самом iPhone «Разблокировать с помощью код-пароля?» и старый код-пароль устройства (iOS 15.2+), либо снимите на icloud.com/find. Программа не обходит эту блокировку.": "El dispositivo tiene activado el Bloqueo de activación (Buscar mi iPhone). Inicia sesión con el Apple ID del propietario con el botón de abajo, o en el propio iPhone elige «¿Desbloquear con código?» e introduce el código antiguo del dispositivo (iOS 15.2+), o elimínalo en icloud.com/find. El programa no omite ese bloqueo.",
     "Устройство активировано.": "Dispositivo activado.",
     "Не удалось активировать устройство.": "No se pudo activar el dispositivo.",
     "Старт: загрузка модулей заняла {sec} с": "Inicio: cargar los módulos llevó {sec} s",
@@ -1988,7 +1992,7 @@ DE: dict[str, str] = {
     "iPhone завершил настройку.": "Das iPhone hat die Einrichtung abgeschlossen.",
     "Активация не требуется (состояние: {state}).": "Keine Aktivierung erforderlich (Zustand: {state}).",
     "Активация через серверы Apple (интернет компьютера)…": "Aktivierung über die Apple-Server (Internet des Computers)…",
-    "На устройстве включена Блокировка активации (Найти iPhone). Введите Apple ID владельца на самом iPhone или снимите устройство с аккаунта на icloud.com/find. Программа не обходит эту блокировку.": "Auf dem Gerät ist die Aktivierungssperre (Wo ist? / Mein iPhone suchen) aktiv. Gib die Apple-ID des Besitzers direkt am iPhone ein oder entferne das Gerät aus dem Account unter icloud.com/find. Das Programm umgeht diese Sperre nicht.",
+    "На устройстве включена Блокировка активации (Найти iPhone). Войдите под Apple ID владельца по кнопке ниже, либо на самом iPhone «Разблокировать с помощью код-пароля?» и старый код-пароль устройства (iOS 15.2+), либо снимите на icloud.com/find. Программа не обходит эту блокировку.": "Auf dem Gerät ist die Aktivierungssperre (Wo ist? / Mein iPhone suchen) aktiv. Melde dich mit der Apple-ID des Besitzers über die Taste unten an, oder wähle am iPhone selbst „Mit Code entsperren?“ und gib den alten Gerätecode ein (iOS 15.2+), oder entferne es unter icloud.com/find. Das Programm umgeht diese Sperre nicht.",
     "Устройство активировано.": "Gerät aktiviert.",
     "Не удалось активировать устройство.": "Das Gerät konnte nicht aktiviert werden.",
     "Старт: загрузка модулей заняла {sec} с": "Start: Laden der Module dauerte {sec} s",

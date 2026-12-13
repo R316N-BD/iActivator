@@ -299,6 +299,14 @@
   #p-activate .grid { gap:8px; }
   #p-activate .sw { min-height:27px; }
   #p-activate h2 { margin-bottom:9px; }
+  /* Shown when activation hits Activation Lock: the legitimate owner sign-in, right where the run ended. */
+  .lockoffer { border:1px solid color-mix(in srgb, var(--danger) 36%, var(--line)); background:color-mix(in srgb, var(--danger) 8%, var(--card)); }
+  .lockoffer .lo-head { display:flex; gap:10px; align-items:flex-start; margin-bottom:11px; }
+  .lockoffer .lo-ic { flex:none; color:var(--danger); display:flex; }
+  .lockoffer .lo-ic svg { width:20px; height:20px; }
+  .lockoffer .lo-head small { display:block; color:var(--muted); font-size:12.5px; margin-top:2px; line-height:1.4; }
+  .lockoffer #lockOfferBtn { width:100%; justify-content:center; }
+  @media (prefers-reduced-motion: no-preference) { #lockOffer:not([style*="none"]) { animation: fadeUp .32s var(--ease-out) both; } }
   /* "This iPhone has been here before" summary shown when a known device connects. */
   .devhist { display:flex; gap:9px; align-items:flex-start; margin:10px 0 2px; padding:9px 12px; border-radius:12px;
              background:var(--accent-soft); border:1px solid color-mix(in srgb, var(--accent) 22%, var(--line)); font-size:13px; }
@@ -594,6 +602,12 @@
     <div class="card" id="stepsCard" style="display:none">
       <h2>Активация</h2>
       <div id="steps" class="steps"></div>
+    </div>
+    <div class="card lockoffer" id="lockOffer" style="display:none">
+      <div class="lo-head"><span class="lo-ic"><svg><use href="#i-alert"/></svg></span>
+        <div><b>iPhone привязан к iCloud (Блокировка активации)</b>
+          <small>Программа не обходит блокировку, но поможет снять её законно — входом владельца.</small></div></div>
+      <button class="primary" id="lockOfferBtn"><svg><use href="#i-bolt"/></svg>Войти по Apple ID владельца / по код-паролю</button>
     </div>
     <div id="queueInfo" class="hint" style="display:none;margin:6px 4px 0"></div>
   </section>
@@ -1172,6 +1186,9 @@ const T_EN = {
   "+ Строка": "+ Line", "Как в шаблоне": "As in the template", "Сделать PDF": "Make PDF", "Жирный": "Bold", "Убрать строку": "Remove line",
   "Вход владельца Apple ID": "Owner Apple ID sign-in",
   "Блокировка активации": "Activation Lock",
+  "iPhone привязан к iCloud (Блокировка активации)": "This iPhone is tied to iCloud (Activation Lock)",
+  "Программа не обходит блокировку, но поможет снять её законно — входом владельца.": "The app does not bypass the lock, but it helps clear it legitimately — by the owner signing in.",
+  "Войти по Apple ID владельца / по код-паролю": "Sign in with the owner's Apple ID / passcode",
   "iPhone привязан к iCloud. Снять можно двумя способами — выберите, что подходит. Это не обход: Apple проверяет данные.": "This iPhone is tied to iCloud. There are two ways to clear it — choose the one that fits. This is not a bypass: Apple checks the details.",
   "Войти по Apple ID владельца — здесь": "Sign in with the owner's Apple ID — here",
   "Введите Apple ID и пароль прямо в программе. Нужен доступ к коду двухфакторной защиты.": "Enter the Apple ID and password right in the program. You need access to the two-factor code.",
@@ -1496,6 +1513,9 @@ const T_UK = {
   "+ Строка": "+ Рядок", "Как в шаблоне": "Як у шаблоні", "Сделать PDF": "Зробити PDF", "Жирный": "Жирний", "Убрать строку": "Прибрати рядок",
   "Вход владельца Apple ID": "Вхід власника Apple ID",
   "Блокировка активации": "Блокування активації",
+  "iPhone привязан к iCloud (Блокировка активации)": "iPhone прив'язаний до iCloud (Блокування активації)",
+  "Программа не обходит блокировку, но поможет снять её законно — входом владельца.": "Програма не обходить блокування, але допоможе зняти його законно — входом власника.",
+  "Войти по Apple ID владельца / по код-паролю": "Увійти за Apple ID власника / за код-паролем",
   "iPhone привязан к iCloud. Снять можно двумя способами — выберите, что подходит. Это не обход: Apple проверяет данные.": "iPhone прив'язаний до iCloud. Зняти можна двома способами — виберіть, що підходить. Це не обхід: Apple перевіряє дані.",
   "Войти по Apple ID владельца — здесь": "Увійти за Apple ID власника — тут",
   "Введите Apple ID и пароль прямо в программе. Нужен доступ к коду двухфакторной защиты.": "Введіть Apple ID і пароль прямо в програмі. Потрібен доступ до коду двофакторного захисту.",
@@ -1914,6 +1934,9 @@ const T_PL = {
   "+ Строка": "+ Wiersz",
   "Вход владельца Apple ID": "Logowanie właściciela Apple ID",
   "Блокировка активации": "Blokada aktywacji",
+  "iPhone привязан к iCloud (Блокировка активации)": "iPhone jest powiązany z iCloud (Blokada aktywacji)",
+  "Программа не обходит блокировку, но поможет снять её законно — входом владельца.": "Program nie omija blokady, ale pomoże zdjąć ją legalnie — logowaniem właściciela.",
+  "Войти по Apple ID владельца / по код-паролю": "Zaloguj się Apple ID właściciela / kodem",
   "iPhone привязан к iCloud. Снять можно двумя способами — выберите, что подходит. Это не обход: Apple проверяет данные.": "Ten iPhone jest powiązany z iCloud. Są dwa sposoby, aby to usunąć — wybierz odpowiedni. To nie obejście: Apple sprawdza dane.",
   "Войти по Apple ID владельца — здесь": "Zaloguj się Apple ID właściciela — tutaj",
   "Введите Apple ID и пароль прямо в программе. Нужен доступ к коду двухфакторной защиты.": "Wpisz Apple ID i hasło bezpośrednio w programie. Potrzebny jest dostęp do kodu uwierzytelniania dwuskładnikowego.",
@@ -2339,6 +2362,9 @@ const T_ES = {
   "+ Строка": "+ Línea",
   "Вход владельца Apple ID": "Inicio de sesión del propietario con Apple ID",
   "Блокировка активации": "Bloqueo de activación",
+  "iPhone привязан к iCloud (Блокировка активации)": "Este iPhone está vinculado a iCloud (Bloqueo de activación)",
+  "Программа не обходит блокировку, но поможет снять её законно — входом владельца.": "El programa no elude el bloqueo, pero ayuda a quitarlo de forma legítima — con el inicio de sesión del propietario.",
+  "Войти по Apple ID владельца / по код-паролю": "Inicia sesión con el Apple ID del propietario / con el código",
   "iPhone привязан к iCloud. Снять можно двумя способами — выберите, что подходит. Это не обход: Apple проверяет данные.": "Este iPhone está vinculado a iCloud. Hay dos formas de quitarlo: elige la que corresponda. Esto no es un bypass: Apple verifica los datos.",
   "Войти по Apple ID владельца — здесь": "Inicia sesión con el Apple ID del propietario — aquí",
   "Введите Apple ID и пароль прямо в программе. Нужен доступ к коду двухфакторной защиты.": "Introduce el Apple ID y la contraseña directamente en el programa. Necesitas acceso al código de doble factor.",
@@ -2764,6 +2790,9 @@ const T_DE = {
   "+ Строка": "+ Zeile",
   "Вход владельца Apple ID": "Apple-ID-Anmeldung des Eigentümers",
   "Блокировка активации": "Aktivierungssperre",
+  "iPhone привязан к iCloud (Блокировка активации)": "Dieses iPhone ist mit iCloud verknüpft (Aktivierungssperre)",
+  "Программа не обходит блокировку, но поможет снять её законно — входом владельца.": "Das Programm umgeht die Sperre nicht, hilft aber, sie legitim aufzuheben — durch die Anmeldung des Besitzers.",
+  "Войти по Apple ID владельца / по код-паролю": "Mit Apple-ID des Besitzers / mit Code anmelden",
   "iPhone привязан к iCloud. Снять можно двумя способами — выберите, что подходит. Это не обход: Apple проверяет данные.": "Dieses iPhone ist mit iCloud verknüpft. Es gibt zwei Wege, sie zu entfernen — wähle den passenden. Das ist keine Umgehung: Apple prüft die Daten.",
   "Войти по Apple ID владельца — здесь": "Mit der Apple-ID des Eigentümers anmelden — hier",
   "Введите Apple ID и пароль прямо в программе. Нужен доступ к коду двухфакторной защиты.": "Apple-ID und Passwort direkt im Programm eingeben. Du brauchst Zugriff auf den Zwei-Faktor-Code.",
@@ -3536,6 +3565,12 @@ $("appleLoginDone").onclick = () => { closeAppleLogin(); onDevice(false); };
 $("appleLoginSubmit").onclick = submitAppleLogin;
 $("appleLoginForm").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); submitAppleLogin(); } });
 $("appleLoginCancel").onclick = closeAppleLogin;
+$("lockOfferBtn").onclick = openAppleLogin;
+
+// Activation ran into Activation Lock -> surface the legitimate owner sign-in right on the main page.
+function toggleLockOffer(serial) {
+  $("lockOffer").style.display = serial ? "" : "none";
+}
 
 // ---------- settings ----------
 function fillNets() {
@@ -4158,6 +4193,7 @@ async function pollLog() {
     }
     logNext = res.next;
     renderSteps(res.steps);
+    toggleLockOffer(res.activation_lock);
     renderQueue(res);
     for (const id of ["start", "wifiOnly", "erase"]) $(id).disabled = res.busy;
     $("bar").classList.toggle("busy", res.busy);

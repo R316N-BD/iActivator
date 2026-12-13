@@ -181,6 +181,11 @@ class UserFacingError(Exception):
     """An error whose message is already written for the user."""
 
 
+class ActivationLockError(UserFacingError):
+    """Activation failed because the iPhone is tied to an Apple ID (Activation Lock).
+    Not a crash: the legitimate way past it is the owner signing in, which the UI offers."""
+
+
 def short_error(e: Optional[BaseException]) -> str:
     """Device errors carry a whole response dict; keep only the human-readable part."""
     text = str(e)
@@ -1221,10 +1226,11 @@ class Activator:
                 raise  # a clear, final problem (e.g. no SIM on old iOS) — do not retry
             except MobileActivationException as e:
                 if "iCloud" in str(e) or "Activation Lock" in str(e):
-                    raise UserFacingError(t(
+                    raise ActivationLockError(t(
                         "На устройстве включена Блокировка активации (Найти iPhone). "
-                        "Введите Apple ID владельца на самом iPhone или снимите устройство с аккаунта "
-                        "на icloud.com/find. Программа не обходит эту блокировку."
+                        "Войдите под Apple ID владельца по кнопке ниже, либо на самом iPhone «Разблокировать "
+                        "с помощью код-пароля?» и старый код-пароль устройства (iOS 15.2+), либо снимите на "
+                        "icloud.com/find. Программа не обходит эту блокировку."
                     )) from e
                 last_error = e
             except Exception as e:

@@ -154,6 +154,7 @@ class State:
         self.last_device_error = ""
         self.steps: list[dict] = []  # live activation checklist shown in the UI
         self.applelogin = None  # an owner Apple ID sign-in in progress (core.AppleIDActivation)
+        self.activation_lock = ""  # serial of a phone whose activation just hit Activation Lock
 
     def log(self, msg: str, serial: str = "", level: str = "") -> None:
         applog.add(msg, serial, level)
@@ -231,10 +232,17 @@ class State:
                 return False
             self.busy = True
             self.current = serial
+            self.activation_lock = ""  # a fresh run clears any previous lock offer
 
         async def job():
             try:
                 await make_coro()
+            except core.ActivationLockError as e:
+                # Not a failure to hide: the phone is iCloud-locked. Flag it so the UI can offer
+                # the legitimate owner sign-in (Apple ID or passcode) right where the run ended.
+                self.log(f"❌ {e}", serial)
+                self.fail_running_steps(str(e))
+                self.activation_lock = serial
             except core.UserFacingError as e:
                 self.log(f"❌ {e}", serial)
                 self.fail_running_steps(str(e))
@@ -386,6 +394,7 @@ class Handler(BaseHTTPRequestHandler):
             if who:
                 history.add_event(who, "Активация", "ok", t("Вход владельца Apple ID"))
                 STATE.log(t("✅ Блокировка активации снята входом владельца."), who, "ok")
+            STATE.activation_lock = ""  # the lock is gone — stop offering the sign-in
         return res
 
     def _fail(self, e: Exception, serial: str, what: str):
@@ -462,7 +471,8 @@ class Handler(BaseHTTPRequestHandler):
                 current = STATE.short_label(STATE.current) if STATE.busy and STATE.current else ""
                 waiting = [STATE.short_label(q["serial"]) for q in STATE.queue]
             return self._send(200, {"entries": entries, "next": total, "busy": STATE.busy, "steps": steps,
-                                    "current": current, "queue": waiting})
+                                    "current": current, "queue": waiting,
+                                    "activation_lock": STATE.activation_lock})
         if self.path == "/api/driver":
             return self._send(200, _driver_status())
         if self.path.startswith("/api/devices"):
