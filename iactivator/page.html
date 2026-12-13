@@ -1043,6 +1043,7 @@
 
     <div class="foot">
       <button type="button" id="appleLoginBack" style="display:none">Назад</button>
+      <button type="button" id="appleRecheck" style="display:none"><svg><use href="#i-refresh"/></svg>Проверить снова</button>
       <button type="button" id="appleLoginCancel">Отмена</button>
       <button type="button" class="primary" id="appleLoginSubmit" style="display:none"><svg><use href="#i-play"/></svg>Продолжить</button>
       <button type="button" class="primary" id="appleLoginDone" style="display:none"><svg><use href="#i-check"/></svg>Я снял на устройстве</button>
@@ -1225,6 +1226,13 @@ const T_EN = {
   "Продолжить": "Continue", "Войти в Apple ID владельца": "Sign in with the owner's Apple ID",
   "Соединяюсь с Apple…": "Connecting to Apple…", "iPhone уже активирован — блокировки нет.": "The iPhone is already activated — no lock.",
   "Готово: блокировка активации снята.": "Done: Activation Lock cleared.", "Заполните поля.": "Fill in the fields.",
+  "Проверить снова": "Check again",
+  "Нет связи с Apple. Проверьте интернет на компьютере и повторите.": "No connection to Apple. Check the computer's internet and try again.",
+  "Apple отклонила запрос. Повторите позже.": "Apple declined the request. Try again later.",
+  "Неверный код подтверждения. Попробуйте ещё раз.": "Wrong verification code. Try again.",
+  "Неверный Apple ID или пароль. Проверьте и повторите.": "Wrong Apple ID or password. Check and try again.",
+  "iPhone всё ещё привязан к Apple ID. Снимите на icloud.com/find или войдите ниже.": "The iPhone is still tied to an Apple ID. Remove it at icloud.com/find, or sign in below.",
+  "Не удалось проверить. Повторите.": "Could not check. Try again.",
   "Исходный код": "Source code",
   "iActivator — открытая программа. Код, новые версии и отслеживание проблем на GitHub.": "iActivator is open source. The code, new versions and issue tracking are on GitHub.",
   "Репозиторий": "Repository", "Открыть репозиторий на GitHub": "Open the repository on GitHub",
@@ -1552,6 +1560,13 @@ const T_UK = {
   "Продолжить": "Продовжити", "Войти в Apple ID владельца": "Увійти в Apple ID власника",
   "Соединяюсь с Apple…": "З'єднуюся з Apple…", "iPhone уже активирован — блокировки нет.": "iPhone уже активований — блокування немає.",
   "Готово: блокировка активации снята.": "Готово: блокування активації знято.", "Заполните поля.": "Заповніть поля.",
+  "Проверить снова": "Перевірити знову",
+  "Нет связи с Apple. Проверьте интернет на компьютере и повторите.": "Немає зв'язку з Apple. Перевірте інтернет на комп'ютері та повторіть.",
+  "Apple отклонила запрос. Повторите позже.": "Apple відхилила запит. Повторіть пізніше.",
+  "Неверный код подтверждения. Попробуйте ещё раз.": "Невірний код підтвердження. Спробуйте ще раз.",
+  "Неверный Apple ID или пароль. Проверьте и повторите.": "Невірний Apple ID або пароль. Перевірте та повторіть.",
+  "iPhone всё ещё привязан к Apple ID. Снимите на icloud.com/find или войдите ниже.": "iPhone усе ще прив'язаний до Apple ID. Зніміть на icloud.com/find або увійдіть нижче.",
+  "Не удалось проверить. Повторите.": "Не вдалося перевірити. Повторіть.",
   "Исходный код": "Вихідний код",
   "iActivator — открытая программа. Код, новые версии и отслеживание проблем на GitHub.": "iActivator — відкрита програма. Код, нові версії та відстеження проблем на GitHub.",
   "Репозиторий": "Репозиторій", "Открыть репозиторий на GitHub": "Відкрити репозиторій на GitHub",
@@ -1972,6 +1987,13 @@ const T_PL = {
   "Вводите только свой Apple ID или Apple ID владельца с его разрешения. Данные уходят только в Apple и нигде не сохраняются.": "Wpisuj tylko swój Apple ID lub Apple ID właściciela za jego zgodą. Dane trafiają wyłącznie do Apple i nigdzie nie są zapisywane.",
   "Соединяюсь с Apple…": "Łączę z Apple…",
   "Готово: блокировка активации снята.": "Gotowe: blokada aktywacji zdjęta.",
+  "Проверить снова": "Sprawdź ponownie",
+  "Нет связи с Apple. Проверьте интернет на компьютере и повторите.": "Brak połączenia z Apple. Sprawdź internet na komputerze i spróbuj ponownie.",
+  "Apple отклонила запрос. Повторите позже.": "Apple odrzuciło żądanie. Spróbuj później.",
+  "Неверный код подтверждения. Попробуйте ещё раз.": "Nieprawidłowy kod weryfikacyjny. Spróbuj ponownie.",
+  "Неверный Apple ID или пароль. Проверьте и повторите.": "Nieprawidłowy Apple ID lub hasło. Sprawdź i spróbuj ponownie.",
+  "iPhone всё ещё привязан к Apple ID. Снимите на icloud.com/find или войдите ниже.": "iPhone nadal jest powiązany z Apple ID. Usuń go na icloud.com/find lub zaloguj się poniżej.",
+  "Не удалось проверить. Повторите.": "Nie udało się sprawdzić. Spróbuj ponownie.",
   "Исходный код": "Kod źródłowy",
   "iActivator — открытая программа. Код, новые версии и отслеживание проблем на GitHub.": "iActivator to program otwarty. Kod, nowe wersje i śledzenie problemów na GitHub.",
   "Репозиторий": "Repozytorium",
@@ -2400,6 +2422,13 @@ const T_ES = {
   "Вводите только свой Apple ID или Apple ID владельца с его разрешения. Данные уходят только в Apple и нигде не сохраняются.": "Introduce solo tu Apple ID o el del propietario con su permiso. Los datos van únicamente a Apple y no se guardan en ningún sitio.",
   "Соединяюсь с Apple…": "Conectando con Apple…",
   "Готово: блокировка активации снята.": "Listo: Bloqueo de activación eliminado.",
+  "Проверить снова": "Comprobar de nuevo",
+  "Нет связи с Apple. Проверьте интернет на компьютере и повторите.": "Sin conexión con Apple. Comprueba el internet del ordenador y vuelve a intentarlo.",
+  "Apple отклонила запрос. Повторите позже.": "Apple rechazó la solicitud. Inténtalo más tarde.",
+  "Неверный код подтверждения. Попробуйте ещё раз.": "Código de verificación incorrecto. Inténtalo de nuevo.",
+  "Неверный Apple ID или пароль. Проверьте и повторите.": "Apple ID o contraseña incorrectos. Comprueba e inténtalo de nuevo.",
+  "iPhone всё ещё привязан к Apple ID. Снимите на icloud.com/find или войдите ниже.": "El iPhone sigue vinculado a un Apple ID. Quítalo en icloud.com/find o inicia sesión abajo.",
+  "Не удалось проверить. Повторите.": "No se pudo comprobar. Inténtalo de nuevo.",
   "Исходный код": "Código fuente",
   "iActivator — открытая программа. Код, новые версии и отслеживание проблем на GitHub.": "iActivator es de código abierto. El código, las nuevas versiones y el seguimiento de incidencias están en GitHub.",
   "Репозиторий": "Repositorio",
@@ -2828,6 +2857,13 @@ const T_DE = {
   "Вводите только свой Apple ID или Apple ID владельца с его разрешения. Данные уходят только в Apple и нигде не сохраняются.": "Gib nur deine eigene Apple-ID ein oder die des Eigentümers mit dessen Erlaubnis. Die Daten gehen nur an Apple und werden nirgends gespeichert.",
   "Соединяюсь с Apple…": "Verbinde mit Apple…",
   "Готово: блокировка активации снята.": "Fertig: Aktivierungssperre aufgehoben.",
+  "Проверить снова": "Erneut prüfen",
+  "Нет связи с Apple. Проверьте интернет на компьютере и повторите.": "Keine Verbindung zu Apple. Prüfe das Internet des Computers und versuche es erneut.",
+  "Apple отклонила запрос. Повторите позже.": "Apple hat die Anfrage abgelehnt. Versuche es später erneut.",
+  "Неверный код подтверждения. Попробуйте ещё раз.": "Falscher Bestätigungscode. Versuche es erneut.",
+  "Неверный Apple ID или пароль. Проверьте и повторите.": "Falsche Apple-ID oder falsches Passwort. Prüfe es und versuche es erneut.",
+  "iPhone всё ещё привязан к Apple ID. Снимите на icloud.com/find или войдите ниже.": "Das iPhone ist weiterhin mit einer Apple-ID verknüpft. Entferne es unter icloud.com/find oder melde dich unten an.",
+  "Не удалось проверить. Повторите.": "Prüfung fehlgeschlagen. Versuche es erneut.",
   "Исходный код": "Quellcode",
   "iActivator — открытая программа. Код, новые версии и отслеживание проблем на GitHub.": "iActivator ist Open Source. Code, neue Versionen und die Fehlerverfolgung sind auf GitHub.",
   "Репозиторий": "Repository",
@@ -3508,6 +3544,7 @@ async function loadLocks(record) {
 // Apple decides which fields to ask for (Apple ID, password, then a 2FA code), so the form
 // is built from what the server sends. Values go to the backend, which forwards them only to
 // Apple; they are never stored here.
+let _appleFields = [];  // ids of the fields currently shown — to tell a rejection (same form again) from a next step
 function renderAppleForm(form) {
   $("appleLoginTitle").textContent = form.title || T("Вход владельца Apple ID");
   $("appleLoginDesc").textContent = form.description || "";
@@ -3516,7 +3553,15 @@ function renderAppleForm(form) {
       <input type="${f.secure ? "password" : "text"}" data-fid="${esc(f.id)}"
         placeholder="${esc(f.placeholder || "")}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>`).join("");
   $("appleLoginErr").style.display = "none";
+  _appleFields = form.fields.map(f => f.id);
   const first = $("appleLoginForm").querySelector("input"); if (first) first.focus();
+}
+// Turn a raw backend error into something the person can act on.
+function appleErrText(raw) {
+  const s = (raw || "").toLowerCase();
+  if (/нет связи|не удалось соедин|network|timeout|timed out|resolve|proxy|ssl|tls|connection|соедин/.test(s))
+    return T("Нет связи с Apple. Проверьте интернет на компьютере и повторите.");
+  return raw || T("Apple отклонила запрос. Повторите позже.");
 }
 // The dialog opens on a choice between two ways to clear Activation Lock: sign in with the
 // owner's Apple ID here, or clear it with the device passcode on the iPhone's own screen (the
@@ -3527,9 +3572,11 @@ function showAppleStep(step) {
   $("appleLoginApple").style.display = apple ? "" : "none";
   $("appleLoginPass").style.display = pass ? "" : "none";
   $("appleLoginBack").style.display = choose ? "none" : "";
+  $("appleRecheck").style.display = choose ? "" : "none";
   $("appleLoginSubmit").style.display = apple ? "" : "none";
   $("appleLoginDone").style.display = pass ? "" : "none";
   if (choose) {
+    $("appleLoginErr").style.display = "none";
     $("appleLoginTitle").textContent = T("Блокировка активации");
     $("appleLoginDesc").textContent = T("iPhone привязан к iCloud. Снять можно двумя способами — выберите, что подходит. Это не обход: Apple проверяет данные.");
   } else if (pass) {
@@ -3552,7 +3599,7 @@ async function startAppleFlow() {
   $("appleLoginForm").innerHTML = `<div class="empty">${T("Соединяюсь с Apple…")}</div>`;
   $("appleLoginErr").style.display = "none";
   const res = await api("/api/activation/applelogin/start", { serial });
-  if (res.error) { $("appleLoginForm").innerHTML = ""; $("appleLoginErr").textContent = res.error; $("appleLoginErr").style.display = ""; return; }
+  if (res.error) { $("appleLoginForm").innerHTML = ""; $("appleLoginErr").textContent = appleErrText(res.error); $("appleLoginErr").style.display = ""; return; }
   if (res.activated) { closeAppleLogin(); alert(T("iPhone уже активирован — блокировки нет.")); return onDevice(false); }
   renderAppleForm(res.form);
 }
@@ -3560,14 +3607,39 @@ async function submitAppleLogin() {
   const values = {};
   $("appleLoginForm").querySelectorAll("[data-fid]").forEach(i => values[i.dataset.fid] = i.value);
   if (!Object.values(values).some(v => v.trim())) { $("appleLoginErr").textContent = T("Заполните поля."); $("appleLoginErr").style.display = ""; return; }
+  const submitted = _appleFields.slice();
   const btn = $("appleLoginSubmit"); btn.disabled = true;
   try {
     const res = await api("/api/activation/applelogin/submit", { values });
     for (const k in values) values[k] = "";  // drop the typed values
-    if (res.error) { $("appleLoginErr").textContent = res.error; $("appleLoginErr").style.display = ""; return; }
+    if (res.error) { $("appleLoginErr").textContent = appleErrText(res.error); $("appleLoginErr").style.display = ""; return; }
     if (res.activated) { closeAppleLogin(); alert(T("Готово: блокировка активации снята.")); onDevice(false); return; }
-    renderAppleForm(res.form);  // next step, e.g. the 2FA code
+    // Apple sent a form back. The SAME fields again = it rejected what we typed; new fields = next step (e.g. 2FA).
+    const again = res.form.fields.map(f => f.id);
+    const rejected = again.length === submitted.length && again.every(id => submitted.includes(id));
+    renderAppleForm(res.form);
+    if (rejected) {
+      $("appleLoginErr").textContent = again.some(id => /code|код/i.test(id))
+        ? T("Неверный код подтверждения. Попробуйте ещё раз.")
+        : T("Неверный Apple ID или пароль. Проверьте и повторите.");
+      $("appleLoginErr").style.display = "";
+    }
   } finally { btn.disabled = false; }
+}
+// Re-check after the owner removes the device on icloud.com/find — no need to replug or restart activation.
+async function recheckLock() {
+  const serial = $("device").value;
+  if (!serial) return;
+  const btn = $("appleRecheck"); btn.disabled = true;
+  const desc = $("appleLoginDesc"); desc.textContent = T("Проверяю…");
+  try {
+    const res = await api("/api/activation/applelogin/start", { serial });
+    if (res.error) { desc.textContent = appleErrText(res.error); return; }
+    if (res.activated) { closeAppleLogin(); alert(T("Готово: блокировка активации снята.")); return onDevice(false); }
+    await api("/api/activation/applelogin/cancel", {});  // a form came back = still locked; drop that session
+    desc.textContent = T("iPhone всё ещё привязан к Apple ID. Снимите на icloud.com/find или войдите ниже.");
+  } catch { desc.textContent = T("Не удалось проверить. Повторите."); }
+  finally { btn.disabled = false; }
 }
 function closeAppleLogin() {
   $("appleLogin").classList.remove("on", "lockpop");
@@ -3578,6 +3650,7 @@ document.addEventListener("click", e => { if (e.target.closest("#appleLoginOpen"
 $("alPickApple").onclick = () => { showAppleStep("apple"); startAppleFlow(); };
 $("alPickPass").onclick = () => showAppleStep("pass");
 $("appleLoginBack").onclick = () => { api("/api/activation/applelogin/cancel", {}); showAppleStep("choose"); };
+$("appleRecheck").onclick = recheckLock;
 $("appleLoginDone").onclick = () => { closeAppleLogin(); onDevice(false); };
 $("appleLoginSubmit").onclick = submitAppleLogin;
 $("appleLoginForm").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); submitAppleLogin(); } });
