@@ -42,6 +42,9 @@
   .brand { display:flex; gap:10px; align-items:center; padding:0 8px 18px; }
   .logo { width:32px; height:32px; flex:none; }
   .logo svg { width:100%; height:100%; stroke:none; }
+  /* the lightning bolt in the brand logo: lights up on hover, breathes on its own (below) */
+  .logo .bolt { transform-box:fill-box; transform-origin:center; transition:fill .22s ease; }
+  .brand:hover .logo .bolt { fill:var(--accent); }
   .brand b { display:block; font-size:14px; } .brand small { color:var(--muted); font-size:11px; }
   nav a { position:relative; display:flex; gap:11px; align-items:center; padding:8px 11px; border-radius:9px; color:var(--text); text-decoration:none; cursor:pointer; margin-bottom:1px; transition:background .12s, transform .08s ease; }
   nav a svg { color:var(--muted); transition:color .12s; }
@@ -474,6 +477,9 @@
     /* one-time reveal when the app window opens — the sidebar settles in while the
        main area fades up via pageIn. Shell elements mount once, so these run only at launch. */
     .logo { animation: bootLogo .5s cubic-bezier(.2,.8,.3,1.5) both; }
+    /* the bolt keeps a slow, gentle "charging" pulse after the launch pop settles */
+    .logo .bolt { animation: boltPulse 3.2s ease-in-out .6s infinite; }
+    @keyframes boltPulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:.5; transform:scale(1.16); } }
     @keyframes bootLogo { 0% { opacity:0; transform:scale(.72) rotate(-7deg); } 60% { transform:scale(1.06) rotate(1deg); } 100% { opacity:1; transform:none; } }
     .brand b, .brand small { animation: fadeRight .44s var(--ease-out) .06s both; }
     @keyframes fadeRight { from { opacity:0; transform:translateX(-7px); } to { opacity:1; transform:none; } }
@@ -544,7 +550,7 @@
 
 <aside>
   <div class="brand">
-    <div class="logo"><svg><use href="#logo"/></svg></div>
+    <div class="logo"><svg viewBox="0 0 84 84"><rect x=".5" y=".5" width="83" height="83" rx="20" fill="#F6F6F3" stroke="#E2E2DC"/><rect x="27" y="10" width="30" height="50" rx="8" fill="#2E3035"/><rect x="31" y="15" width="22" height="38" rx="4" fill="#F6F6F3"/><path class="bolt" d="M38 30l4-6v8h4l-4 8v-6z" fill="#2E3035"/><path d="M42 60v14" fill="none" stroke="#9AA3AD" stroke-width="4" stroke-linecap="round"/></svg></div>
     <div><b>iActivator</b><small id="ver">версия —</small></div>
   </div>
   <nav>
