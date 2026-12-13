@@ -529,6 +529,12 @@
   html.lite .bar.busy::before, html.lite .sk::after { display:none !important; }
   html.lite .modal { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; background:#000000b3 !important; }
 
+  /* "Анимация" off (Settings → Appearance): stop all motion but keep shadows and the rest of the
+     look — a lighter switch than economy mode, for people who just want a still interface. */
+  html.noanim *, html.noanim *::before, html.noanim *::after {
+    animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  html.noanim .bar.busy::before, html.noanim .sk::after { display:none !important; }
+
   @media (max-width: 860px) {
     .grid, .results { grid-template-columns:1fr; }
     aside { width:62px; padding:14px 8px; } .brand div, nav a span, nav .count, .conn span { display:none; }
@@ -830,6 +836,8 @@
         </select></div>
       <label class="sw"><input type="checkbox" id="startTop"><span class="t">Кнопка «Запустить» сверху
         <small>Переносит панель с кнопкой «Запустить» наверх окна, чтобы до неё не нужно было прокручивать</small></span></label>
+      <label class="sw"><input type="checkbox" id="animOn" checked><span class="t">Анимация
+        <small>Плавные переходы, появление элементов и пульсация логотипа. Выключите, если хотите строгий интерфейс без движения (тени и оформление остаются).</small></span></label>
       <label class="sw"><input type="checkbox" id="liteOn"><span class="t">Экономный режим
         <small>Отключает анимации, тени и плавные переходы — для слабых и старых ПК (например, Core i5 2‑го поколения), чтобы интерфейс не тормозил</small></span></label>
       <label class="sw" id="gpuRow" style="display:none"><input type="checkbox" id="gpuAccel"><span class="t">Аппаратное ускорение графики
@@ -1169,6 +1177,11 @@ try {
   else if (st === null && detectWeak()) LITE = true;  // first run on a weak PC: start economical before first paint
 } catch {}
 if (LITE) document.documentElement.classList.add("lite");
+// Animation on/off (Settings → Appearance). Default on; read before first paint so a user who
+// turned it off never sees the launch animation flash. Persisted locally and in settings.
+let ANIM = true;
+try { if (localStorage.getItem("anim") === "0") ANIM = false; } catch {}
+if (!ANIM) document.documentElement.classList.add("noanim");
 const T_EN = {
   "Впервые подключён": "First connected",
   "Этот iPhone уже был у вас": "You've seen this iPhone before",
@@ -1325,6 +1338,8 @@ const T_EN = {
   "Кнопка «Запустить» сверху": "“Start” button on top",
   "Переносит панель с кнопкой «Запустить» наверх окна, чтобы до неё не нужно было прокручивать": "Moves the bar with the “Start” button to the top of the window, so you don't have to scroll to reach it",
   "Экономный режим": "Economy mode",
+  "Анимация": "Animation",
+  "Плавные переходы, появление элементов и пульсация логотипа. Выключите, если хотите строгий интерфейс без движения (тени и оформление остаются).": "Smooth transitions, elements easing in and the pulsing logo. Turn it off for a still interface without motion (shadows and styling stay).",
   "Отключает анимации, тени и плавные переходы — для слабых и старых ПК (например, Core i5 2‑го поколения), чтобы интерфейс не тормозил": "Turns off animations, shadows and smooth transitions — for weak or old PCs (such as a 2nd-gen Core i5), so the interface stays responsive",
   "Аппаратное ускорение графики": "Hardware graphics acceleration",
   "По умолчанию интерфейс рисует процессор — это надёжно на старых видеокартах. Если изображение дёргается, включите: рисование возьмёт на себя видеочип и разгрузит процессор. Если появятся артефакты — выключите.": "By default the CPU draws the interface — reliable on old graphics cards. If the picture stutters, turn this on: the GPU takes over drawing and relieves the CPU. If you see glitches, turn it back off.",
@@ -1662,6 +1677,8 @@ const T_UK = {
   "Кнопка «Запустить» сверху": "Кнопка «Запустити» зверху",
   "Переносит панель с кнопкой «Запустить» наверх окна, чтобы до неё не нужно было прокручивать": "Переносить панель з кнопкою «Запустити» нагору вікна, щоб до неї не треба було прокручувати",
   "Экономный режим": "Економний режим",
+  "Анимация": "Анімація",
+  "Плавные переходы, появление элементов и пульсация логотипа. Выключите, если хотите строгий интерфейс без движения (тени и оформление остаются).": "Плавні переходи, поява елементів і пульсація логотипа. Вимкніть, якщо хочете суворий інтерфейс без руху (тіні та оформлення залишаються).",
   "Отключает анимации, тени и плавные переходы — для слабых и старых ПК (например, Core i5 2‑го поколения), чтобы интерфейс не тормозил": "Вимикає анімації, тіні та плавні переходи — для слабких і старих ПК (наприклад, Core i5 2‑го покоління), щоб інтерфейс не гальмував",
   "Аппаратное ускорение графики": "Апаратне прискорення графіки",
   "По умолчанию интерфейс рисует процессор — это надёжно на старых видеокартах. Если изображение дёргается, включите: рисование возьмёт на себя видеочип и разгрузит процессор. Если появятся артефакты — выключите.": "Типово інтерфейс малює процесор — це надійно на старих відеокартах. Якщо зображення смикається, увімкніть: малювання візьме на себе відеочип і розвантажить процесор. Якщо з’являться артефакти — вимкніть.",
@@ -1925,6 +1942,8 @@ const T_PL = {
   "Все": "Wszystkie",
   "24 ч": "24 h",
   "Экономный режим": "Tryb oszczędny",
+  "Анимация": "Animacja",
+  "Плавные переходы, появление элементов и пульсация логотипа. Выключите, если хотите строгий интерфейс без движения (тени и оформление остаются).": "Płynne przejścia, pojawianie się elementów i pulsujące logo. Wyłącz, jeśli wolisz statyczny interfejs bez ruchu (cienie i wygląd pozostają).",
   "Отключает анимации, тени и плавные переходы — для слабых и старых ПК (например, Core i5 2‑го поколения), чтобы интерфейс не тормозил": "Wyłącza animacje, cienie i płynne przejścia — dla słabych i starych komputerów (np. Core i5 2. generacji), aby interfejs nie zwalniał",
   "Аппаратное ускорение графики": "Sprzętowe przyspieszenie grafiki",
   "По умолчанию интерфейс рисует процессор — это надёжно на старых видеокартах. Если изображение дёргается, включите: рисование возьмёт на себя видеочип и разгрузит процессор. Если появятся артефакты — выключите.": "Domyślnie interfejs rysuje procesor — to niezawodne na starych kartach graficznych. Jeśli obraz się zacina, włącz: rysowaniem zajmie się układ graficzny i odciąży procesor. Jeśli pojawią się artefakty — wyłącz.",
@@ -2365,6 +2384,8 @@ const T_ES = {
   "Все": "Todos",
   "24 ч": "24 h",
   "Экономный режим": "Modo económico",
+  "Анимация": "Animación",
+  "Плавные переходы, появление элементов и пульсация логотипа. Выключите, если хотите строгий интерфейс без движения (тени и оформление остаются).": "Transiciones suaves, aparición de elementos y el logotipo que late. Desactívala si quieres una interfaz estática sin movimiento (las sombras y el estilo se mantienen).",
   "Отключает анимации, тени и плавные переходы — для слабых и старых ПК (например, Core i5 2‑го поколения), чтобы интерфейс не тормозил": "Desactiva animaciones, sombras y transiciones suaves — para PC antiguos o poco potentes (por ejemplo, un Core i5 de 2.ª generación), para que la interfaz no se ralentice",
   "Аппаратное ускорение графики": "Aceleración gráfica por hardware",
   "По умолчанию интерфейс рисует процессор — это надёжно на старых видеокартах. Если изображение дёргается, включите: рисование возьмёт на себя видеочип и разгрузит процессор. Если появятся артефакты — выключите.": "Por defecto, la CPU dibuja la interfaz — es fiable en tarjetas gráficas antiguas. Si la imagen se entrecorta, actívala: la GPU se encarga del dibujo y descarga la CPU. Si aparecen artefactos, desactívala.",
@@ -2805,6 +2826,8 @@ const T_DE = {
   "Все": "Alle",
   "24 ч": "24 h",
   "Экономный режим": "Sparmodus",
+  "Анимация": "Animation",
+  "Плавные переходы, появление элементов и пульсация логотипа. Выключите, если хотите строгий интерфейс без движения (тени и оформление остаются).": "Sanfte Übergänge, einblendende Elemente und das pulsierende Logo. Zum Abschalten für eine ruhige Oberfläche ohne Bewegung (Schatten und Gestaltung bleiben).",
   "Отключает анимации, тени и плавные переходы — для слабых и старых ПК (например, Core i5 2‑го поколения), чтобы интерфейс не тормозил": "Schaltet Animationen, Schatten und weiche Übergänge ab — für schwache oder alte PCs (z. B. Core i5 der 2. Generation), damit die Oberfläche flüssig bleibt",
   "Аппаратное ускорение графики": "Hardware-Grafikbeschleunigung",
   "По умолчанию интерфейс рисует процессор — это надёжно на старых видеокартах. Если изображение дёргается, включите: рисование возьмёт на себя видеочип и разгрузит процессор. Если появятся артефакты — выключите.": "Standardmäßig zeichnet der Prozessor die Oberfläche — das ist auf alten Grafikkarten zuverlässig. Wenn das Bild ruckelt, schalten Sie dies ein: Die GPU übernimmt das Zeichnen und entlastet den Prozessor. Treten Artefakte auf, schalten Sie es wieder aus.",
@@ -3447,7 +3470,7 @@ async function api(path, body) {
 }
 const esc = s => String(s ?? "—").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const dot = s => `<i class="st ${s}"></i>`;
-const reduceMotion = () => LITE || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+const reduceMotion = () => LITE || !ANIM || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 const skRows = n => Array.from({length:n}, () => `<tr><td colspan="4"><div class="sk sk-row"></div></td></tr>`).join("");
 const skTiles = n => Array.from({length:n}, () => `<div class="sk sk-tile"></div>`).join("");
 const emptyRich = (icon, msg) => `<div class="empty-rich"><svg><use href="#${icon}"/></svg><span>${msg}</span></div>`;
@@ -3817,6 +3840,7 @@ async function loadSettings(applyLast) {
   } else {
     applyLite(s.ui.lite === true);
   }
+  applyAnim(s.ui.anim !== false);  // default on; the saved choice wins
   $("gpuAccel").checked = s.ui.gpu_accel === true;
   $("startTop").checked = s.ui.start_top === true;
   applyStartTop(s.ui.start_top === true);
@@ -4455,6 +4479,13 @@ function applyLite(on) {
   try { localStorage.setItem("lite", LITE ? "1" : "0"); } catch {}
 }
 $("liteOn").onchange = () => { applyLite($("liteOn").checked); api("/api/settings/ui", { lite: LITE }); };
+function applyAnim(on) {
+  ANIM = on !== false;
+  document.documentElement.classList.toggle("noanim", !ANIM);
+  $("animOn").checked = ANIM;
+  try { localStorage.setItem("anim", ANIM ? "1" : "0"); } catch {}
+}
+$("animOn").onchange = () => { applyAnim($("animOn").checked); api("/api/settings/ui", { anim: ANIM }); };
 function applyStartTop(on) { document.documentElement.classList.toggle("start-top", !!on); }
 $("startTop").onchange = () => { applyStartTop($("startTop").checked); api("/api/settings/ui", { start_top: $("startTop").checked }); };
 $("gpuAccel").onchange = () => { api("/api/settings/ui", { gpu_accel: $("gpuAccel").checked }); $("gpuNote").style.display = ""; };
