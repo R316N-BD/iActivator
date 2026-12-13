@@ -242,6 +242,20 @@ def _snapshot(d: dict) -> dict:
     return c
 
 
+def _is_locked(d: dict) -> bool:
+    """Whether the phone is still tied to an Apple ID (Activation Lock). Walk the events in
+    order: an activation/lock error marks it locked, a later successful activation (or an owner
+    sign-in) clears it, so the final state reflects what happened last."""
+    state = False
+    for e in d.get("events", []):
+        det = (e.get("detail") or "").lower()
+        if e.get("result") == "ok" and e.get("action") == "Активация":
+            state = False
+        elif e.get("result") == "error" and ("activation lock" in det or ("блокир" in det and "актив" in det)):
+            state = True
+    return state
+
+
 def summary() -> dict:
     with _lock:
         data = {k: _snapshot(d) for k, d in _load().items()}
@@ -249,6 +263,8 @@ def summary() -> dict:
     devices = sorted(data.values(), key=lambda d: d.get("last_seen", ""), reverse=True)
     def did(d, action, result="ok"):
         return any(e["action"] == action and e["result"] == result for e in d.get("events", []))
+    for d in devices:
+        d["locked"] = _is_locked(d)
     return {
         "devices": devices,
         "stats": {
@@ -256,6 +272,7 @@ def summary() -> dict:
             "today": sum(1 for d in devices if d.get("last_seen", "").startswith(today)),
             "activated": sum(1 for d in devices if did(d, "Активация")),
             "faulty": sum(1 for d in devices if did(d, "Диагностика", "error") or did(d, "Локатор и MDM", "error")),
+            "locked": sum(1 for d in devices if d["locked"]),
         },
         "csv": str(csv_path()),
     }

@@ -313,6 +313,12 @@
   .devhist > svg { width:16px; height:16px; color:var(--accent-ink); flex:none; margin-top:1px; }
   .devhist .dh-when { color:var(--muted); font-size:12px; }
   .devhist .bat-trend { margin-top:5px; }
+  /* "iCloud-locked" marker in the history list */
+  .locktag { display:inline-flex; align-items:center; gap:4px; vertical-align:middle; margin-left:6px; padding:1px 7px;
+    border-radius:999px; font-size:10.5px; font-weight:600; white-space:nowrap;
+    color:var(--danger); background:color-mix(in srgb, var(--danger) 12%, transparent);
+    border:1px solid color-mix(in srgb, var(--danger) 36%, var(--line)); }
+  .locktag svg { width:11px; height:11px; }
 
   /* confirm-before-run preview */
   .modal { position:fixed; inset:0; background:#0000008c; backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px);
@@ -677,6 +683,7 @@
       <button class="stat" data-filter="today|all"><b id="sToday">0</b><span>Сегодня</span></button>
       <button class="stat" data-filter="all|activated"><b id="sActivated">0</b><span>Активировано</span></button>
       <button class="stat" data-filter="all|issues"><b id="sFaulty">0</b><span>С замечаниями</span></button>
+      <button class="stat" data-filter="all|locked"><b id="sLocked">0</b><span>Залочено iCloud</span></button>
     </div>
     <div class="card">
       <div class="row" style="margin-top:0">
@@ -694,6 +701,7 @@
           <option value="activated">Активированы</option>
           <option value="notactivated">Без активации</option>
           <option value="issues">С замечаниями</option>
+          <option value="locked">Залочено iCloud</option>
           <option value="errors">С любой ошибкой</option>
           <option value="note">С заметкой</option>
         </select>
@@ -1164,6 +1172,7 @@ const T_EN = {
   "Стереть iPhone…": "Erase iPhone…",
   // history
   "Всего устройств": "Devices total", "Сегодня": "Today", "Активировано": "Activated", "С замечаниями": "With issues",
+  "Залочено iCloud": "iCloud-locked", "Привязан к Apple ID (Блокировка активации)": "Tied to an Apple ID (Activation Lock)",
   "Поиск по серийному номеру, IMEI или модели": "Search by serial number, IMEI or model",
   "Файл со всей историей — открывается в Excel": "File with the full history — opens in Excel",
   "Открыть файл": "Open file", "Папка с PDF-отчётами": "Folder with PDF reports", "Отчёты": "Reports",
@@ -1498,6 +1507,7 @@ const T_UK = {
   "Стирает все данные и сбрасывает iPhone к заводским настройкам.": "Стирає всі дані та скидає iPhone до заводських налаштувань.",
   "Стереть iPhone…": "Стерти iPhone…",
   "Всего устройств": "Усього пристроїв", "Сегодня": "Сьогодні", "Активировано": "Активовано", "С замечаниями": "Із зауваженнями",
+  "Залочено iCloud": "Залочено iCloud", "Привязан к Apple ID (Блокировка активации)": "Прив'язаний до Apple ID (Блокування активації)",
   "Поиск по серийному номеру, IMEI или модели": "Пошук за серійним номером, IMEI або моделлю",
   "Файл со всей историей — открывается в Excel": "Файл з усією історією — відкривається в Excel",
   "Открыть файл": "Відкрити файл", "Папка с PDF-отчётами": "Папка з PDF-звітами", "Отчёты": "Звіти",
@@ -1874,6 +1884,7 @@ const T_PL = {
   "30 дней": "30 dni",
   "Всего": "Razem",
   "Всего устройств": "Urządzeń łącznie",
+  "Залочено iCloud": "Zablokowane iCloud", "Привязан к Apple ID (Блокировка активации)": "Powiązany z Apple ID (Blokada aktywacji)",
   "Активировано": "Aktywowano",
   "С замечаниями": "Z uwagami",
   "Пока нет данных": "Brak danych",
@@ -2309,6 +2320,7 @@ const T_ES = {
   "30 дней": "30 días",
   "Всего": "Total",
   "Всего устройств": "Dispositivos en total",
+  "Залочено iCloud": "Bloqueado por iCloud", "Привязан к Apple ID (Блокировка активации)": "Vinculado a un Apple ID (Bloqueo de activación)",
   "Активировано": "Activados",
   "С замечаниями": "Con observaciones",
   "Пока нет данных": "Aún no hay datos",
@@ -2744,6 +2756,7 @@ const T_DE = {
   "30 дней": "30 Tage",
   "Всего": "Gesamt",
   "Всего устройств": "Geräte insgesamt",
+  "Залочено iCloud": "iCloud-gesperrt", "Привязан к Apple ID (Блокировка активации)": "Mit einer Apple-ID verknüpft (Aktivierungssperre)",
   "Активировано": "Aktiviert",
   "С замечаниями": "Mit Anmerkungen",
   "Пока нет данных": "Noch keine Daten",
@@ -4024,6 +4037,7 @@ async function loadHistory() {
   const st = hist.stats;
   $("sTotal").textContent = st.total; $("sToday").textContent = st.today;
   $("sActivated").textContent = st.activated; $("sFaulty").textContent = st.faulty;
+  $("sLocked").textContent = st.locked || 0;
   $("histCount").textContent = st.total || "";
   if (active) { renderHistory(); loadFilesUsage(); }
 }
@@ -4066,6 +4080,7 @@ function histMatches(d, result) {
     case "activated": return did("Активация", "ok");
     case "notactivated": return !did("Активация", "ok");
     case "issues": return did("Диагностика", "error") || did("Локатор и MDM", "error");  // as in the counter
+    case "locked": return !!d.locked;
     case "errors": return ev.some(e => e.result === "error");
     case "note": return !!d.note;
     default: return true;
@@ -4178,7 +4193,7 @@ function renderHistory() {
     const key = d.id || d.serial;
     const last = d.events[d.events.length - 1];
     const row = `<tr class="dev-row" data-key="${esc(key)}">
-      <td><b>${esc(T(d.model_name) || d.model || "—")}</b>${d.capacity ? " · " + esc(cap(d.capacity)) : ""}<br><small class="empty">iOS ${esc(d.ios || "—")}${d.battery != null ? " · " + T("батарея") + " " + Math.min(d.battery, 100) + "%" : ""}</small>${d.note ? `<div class="note-line">${esc(d.note)}</div>` : ""}</td>
+      <td><b>${esc(T(d.model_name) || d.model || "—")}</b>${d.capacity ? " · " + esc(cap(d.capacity)) : ""}${d.locked ? ` <span class="locktag" title="${T("Привязан к Apple ID (Блокировка активации)")}"><svg><use href="#i-alert"/></svg>iCloud</span>` : ""}<br><small class="empty">iOS ${esc(d.ios || "—")}${d.battery != null ? " · " + T("батарея") + " " + Math.min(d.battery, 100) + "%" : ""}</small>${d.note ? `<div class="note-line">${esc(d.note)}</div>` : ""}</td>
       <td class="mono">${esc(d.serial || d.id)}</td>
       <td class="mono">${esc(d.imei)}${d.imei2 ? "<br>" + esc(d.imei2) : ""}</td>
       <td>${last ? `<div style="display:flex;gap:8px">${dot(RES[last.result])}<div><b>${esc(T(last.action))}</b><br><small class="empty">${esc(last.time)} · ${T("событий")}: ${d.events.length}</small></div></div>` : "—"}</td></tr>`;
