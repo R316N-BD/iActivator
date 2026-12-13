@@ -961,12 +961,12 @@
     <p class="sub">Заполните поля и создайте PDF. Реквизиты берутся из Настроек.</p>
     <div class="row"><span class="lbl">Тип</span>
       <select id="docKind" style="max-width:320px">
-        <option value="intake">Акт приёма</option><option value="handover">Акт выдачи</option><option value="warranty">Гарантийный талон</option></select></div>
+        <option value="intake">Акт приёма</option><option value="handover">Акт выдачи</option><option value="warranty">Гарантийный талон</option><option value="icloud">Памятка iCloud</option></select></div>
     <div class="row"><span class="lbl">Номер</span><input type="text" id="docNumber" maxlength="20" style="max-width:160px"></div>
     <div class="row"><span class="lbl">Клиент</span><input type="text" id="docCustomer" maxlength="80" style="max-width:320px"></div>
-    <div class="row"><span class="lbl">Состояние / дефекты</span><input type="text" id="docDefects" maxlength="200" style="max-width:320px"></div>
+    <div class="row" id="docDefectsRow"><span class="lbl">Состояние / дефекты</span><input type="text" id="docDefects" maxlength="200" style="max-width:320px"></div>
     <div class="row" id="docWorkRow"><span class="lbl">Выполненные работы</span><input type="text" id="docWork" maxlength="200" style="max-width:320px"></div>
-    <div class="row"><span class="lbl">Стоимость</span><input type="text" id="docPrice" maxlength="40" style="max-width:200px"></div>
+    <div class="row" id="docPriceRow"><span class="lbl">Стоимость</span><input type="text" id="docPrice" maxlength="40" style="max-width:200px"></div>
     <div class="row" id="docWarrantyRow"><span class="lbl">Гарантия, мес.</span>
       <select id="docWarranty" style="max-width:200px">
         <option value="">по умолчанию</option><option value="1">1</option><option value="3">3</option><option value="6">6</option><option value="12">12</option></select></div>
@@ -1427,6 +1427,7 @@ const T_EN = {
   "Акт приёма": "Intake act",
   "Акт выдачи": "Handover act",
   "Гарантийный талон": "Warranty certificate",
+  "Памятка iCloud": "iCloud lock notice",
   "Номер": "Number",
   "Клиент": "Customer",
   "Состояние / дефекты": "Condition / defects",
@@ -1756,6 +1757,7 @@ const T_UK = {
   "Акт приёма": "Акт приймання",
   "Акт выдачи": "Акт видачі",
   "Гарантийный талон": "Гарантійний талон",
+  "Памятка iCloud": "Пам'ятка iCloud",
   "Номер": "Номер",
   "Клиент": "Клієнт",
   "Состояние / дефекты": "Стан / дефекти",
@@ -2122,6 +2124,7 @@ const T_PL = {
   "Акт приёма": "Protokół przyjęcia",
   "Акт выдачи": "Protokół wydania",
   "Гарантийный талон": "Karta gwarancyjna",
+  "Памятка iCloud": "Notatka iCloud",
   "Номер": "Numer",
   "Клиент": "Klient",
   "Состояние / дефекты": "Stan / usterki",
@@ -2558,6 +2561,7 @@ const T_ES = {
   "Акт приёма": "Acta de entrada",
   "Акт выдачи": "Acta de entrega",
   "Гарантийный талон": "Certificado de garantía",
+  "Памятка iCloud": "Aviso de iCloud",
   "Номер": "Número",
   "Клиент": "Cliente",
   "Состояние / дефекты": "Estado / defectos",
@@ -2994,6 +2998,7 @@ const T_DE = {
   "Акт приёма": "Annahmeprotokoll",
   "Акт выдачи": "Übergabeprotokoll",
   "Гарантийный талон": "Garantieschein",
+  "Памятка iCloud": "iCloud-Hinweis",
   "Номер": "Nummer",
   "Клиент": "Kunde",
   "Состояние / дефекты": "Zustand / Mängel",
@@ -3213,9 +3218,12 @@ function openDocDialog(id) {
   $("docDialog").classList.add("on");
 }
 function docKindChanged() {
-  const k = $("docKind").value;
+  const k = $("docKind").value, icloud = k === "icloud";
   $("docWorkRow").style.display = k === "handover" ? "" : "none";
   $("docWarrantyRow").style.display = k === "warranty" ? "" : "none";
+  // The iCloud notice is a fixed explanatory sheet — defects/price don't belong on it.
+  $("docDefectsRow").style.display = icloud ? "none" : "";
+  $("docPriceRow").style.display = icloud ? "none" : "";
 }
 $("docKind").onchange = docKindChanged;
 $("docCancel").onclick = () => { $("docDialog").classList.remove("on"); docId = null; };

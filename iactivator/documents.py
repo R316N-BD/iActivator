@@ -16,7 +16,7 @@ from .i18n import t
 from .report import FONTS, INK, LINE, MUTED, _logo, open_file
 
 FOLDER = "Документы"
-KINDS = ("intake", "handover", "warranty")
+KINDS = ("intake", "handover", "warranty", "icloud")
 
 
 def documents_dir() -> Path:
@@ -56,7 +56,8 @@ def _width(pdf: FPDF) -> float:
 
 def _title(kind: str) -> str:
     return {"intake": t("Акт приёма устройства"), "handover": t("Акт выдачи устройства"),
-            "warranty": t("Гарантийный талон")}.get(kind, t("Документ"))
+            "warranty": t("Гарантийный талон"),
+            "icloud": t("Памятка: блокировка активации iCloud")}.get(kind, t("Документ"))
 
 
 def _header(pdf: _Doc, shop: dict, kind: str, number: str, date: str) -> None:
@@ -114,6 +115,43 @@ def _device_rows(pdf: _Doc, d: dict) -> None:
     _row(pdf, t("Батарея"), _battery(d))
 
 
+def _icloud_memo(pdf: _Doc) -> None:
+    """A plain-language note for the client: the iPhone is tied to an Apple ID, and the only
+    legitimate ways to clear it. Honest — it does not promise a bypass."""
+    pdf.ln(3)
+    pdf.set_font("ui", "B", 10.5)
+    pdf.set_text_color(*INK)
+    pdf.multi_cell(_width(pdf), 5.6, t("Этот iPhone привязан к Apple ID (включена Блокировка активации, «Найти iPhone»)."),
+                   new_x="LMARGIN", new_y="NEXT")
+    pdf.ln(1)
+    pdf.set_font("ui", "", 9.5)
+    pdf.set_text_color(*MUTED)
+    pdf.multi_cell(_width(pdf), 5, t("Активировать устройство и пользоваться им можно только после снятия блокировки "
+                                     "одним из законных способов:"), new_x="LMARGIN", new_y="NEXT")
+    pdf.ln(1)
+    steps = [
+        t("Войти под Apple ID владельца — логин, пароль и код двухфакторной защиты."),
+        t("На самом iPhone выбрать «Разблокировать с помощью код-пароля?» и ввести прежний "
+          "код-пароль устройства (iOS 15.2 и новее)."),
+        t("Владелец снимает устройство с аккаунта на icloud.com/find."),
+    ]
+    for i, s in enumerate(steps, 1):
+        y = pdf.get_y()
+        pdf.set_font("ui", "B", 9.5)
+        pdf.set_text_color(*INK)
+        pdf.cell(7, 5, f"{i}.")
+        pdf.set_font("ui", "", 9.5)
+        pdf.set_text_color(*MUTED)
+        pdf.set_xy(pdf.l_margin + 7, y)
+        pdf.multi_cell(_width(pdf) - 7, 5, s, new_x="LMARGIN", new_y="NEXT")
+    pdf.ln(2)
+    pdf.set_font("ui", "", 8.5)
+    pdf.set_text_color(*MUTED)
+    pdf.multi_cell(_width(pdf), 4.4, t("Ни программа, ни сервис не обходят эту блокировку — это защита Apple от кражи. "
+                                       "Без Apple ID владельца или прежнего код-пароля активировать устройство нельзя."),
+                   new_x="LMARGIN", new_y="NEXT")
+
+
 def _signatures(pdf: _Doc, left: str, right: str) -> None:
     pdf.ln(10)
     y = pdf.get_y()
@@ -137,6 +175,8 @@ def build(kind: str, device: dict, shop: dict, fields: dict) -> Path:
     _device_rows(pdf, device)
     if fields.get("customer"):
         _row(pdf, t("Клиент"), fields["customer"])
+    if kind == "icloud":
+        _icloud_memo(pdf)
     if fields.get("defects"):
         _row(pdf, t("Состояние / дефекты"), fields["defects"])
     if kind == "handover" and fields.get("work"):
@@ -160,8 +200,10 @@ def build(kind: str, device: dict, shop: dict, fields: dict) -> Path:
             "Гарантия не распространяется на механические повреждения, попадание жидкости и "
             "следы самостоятельного ремонта. Сохраняйте этот талон."), new_x="LMARGIN", new_y="NEXT")
 
-    left = {"intake": t("Сдал (клиент)"), "handover": t("Получил (клиент)"), "warranty": t("Клиент")}[kind]
-    right = {"intake": t("Принял (сервис)"), "handover": t("Выдал (сервис)"), "warranty": t("Сервис")}[kind]
+    left = {"intake": t("Сдал (клиент)"), "handover": t("Получил (клиент)"), "warranty": t("Клиент"),
+            "icloud": t("Клиент")}[kind]
+    right = {"intake": t("Принял (сервис)"), "handover": t("Выдал (сервис)"), "warranty": t("Сервис"),
+             "icloud": t("Сервис")}[kind]
     _signatures(pdf, left, right)
 
     name = f"{_title(kind)} {(device.get('serial') or (device.get('id') or '')[:10])} {now.strftime('%Y-%m-%d %H-%M')}"

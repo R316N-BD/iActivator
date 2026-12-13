@@ -42,7 +42,7 @@ class Documents(unittest.TestCase):
         p.start(); self.addCleanup(p.stop)
 
     def test_three_kinds_build_a_pdf(self):
-        for kind in ("intake", "handover", "warranty"):
+        for kind in ("intake", "handover", "warranty", "icloud"):
             path = self.documents.build(kind, DEV, SHOP, {"number": "7", "customer": "Олег", "defects": "скол", "work": "экран", "price": "3500"})
             self.assertTrue(path.read_bytes().startswith(b"%PDF"))
             self.assertTrue(path.suffix == ".pdf" and path.stat().st_size > 1000)
