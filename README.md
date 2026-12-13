@@ -11,7 +11,7 @@
 [![Downloads](https://img.shields.io/github/downloads/mr1garik/iActivator/total?label=downloads&color=0297DE)](https://github.com/mr1garik/iActivator/releases)
 [![MIT license](https://img.shields.io/github/license/mr1garik/iActivator?label=license&color=0297DE)](LICENSE)
 ![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS-2E3035)
-![Interface languages](https://img.shields.io/badge/UI-EN%20%7C%20UK%20%7C%20RU-0297DE)
+![Interface languages](https://img.shields.io/badge/UI-EN%20%7C%20UK%20%7C%20RU%20%7C%20PL%20%7C%20ES%20%7C%20DE-0297DE)
 
 **⭐ If it saves you time, a star helps the project grow.**
 
@@ -21,7 +21,7 @@
 
 </div>
 
-Activate and set up an iPhone over USB in one click — activation, language, region, Wi-Fi and skipping the Setup Assistant — with a health check and PDF report. Free, open-source, runs on **Windows and macOS**, with the interface in **English, Ukrainian and Russian** (Settings → App language).
+Activate and set up an iPhone over USB in one click — activation, language, region, Wi-Fi and skipping the Setup Assistant — with a health check and PDF report. Free, open-source, runs on **Windows and macOS**, with the interface in **English, Ukrainian, Russian, Polish, Spanish and German** (Settings → App language).
 
 <details>
 <summary><b>Contents</b></summary>
@@ -50,7 +50,7 @@ Activate and set up an iPhone over USB in one click — activation, language, re
 - 🩺 **Health check + PDF report** — battery, Find My, MDM, 30-day crash logs, with a clear **Pass / Fail** verdict
 - 📦 **Several iPhones in a row** — with "Auto on connect", every newly connected iPhone is queued and handled in turn; activated or locked phones are skipped
 - 🔄 **Built-in auto-update** — one-click "Download & install", no manual reinstall
-- 🌍 **Trilingual interface** — English, Ukrainian, Russian
+- 🌍 **Interface in 6 languages** — English, Ukrainian, Russian, Polish, Spanish, German
 - 🖥️ **Windows & macOS** — free and open-source
 
 **💬 Feedback:** found a problem or have an idea? Open an [Issue](https://github.com/mr1garik/iActivator/issues) — the app is improved based on your feedback.
@@ -115,7 +115,7 @@ The app will not activate an iPhone with Activation Lock (iCloud) enabled: the o
 - **PDF report** per device: the health check plus an "Activation run (last run)" section with the result of each step — so you can see exactly what failed (e.g. activation went through but the phone rejected the Wi-Fi profile) without repeating the whole procedure.
 
 ## Settings and journal
-- **App language:** English, Ukrainian or Russian (Settings → App language). On first run the app follows your system language.
+- **App language:** English, Ukrainian, Russian, Polish, Spanish or German (Settings → App language). On first run the app follows your system language.
 - **Theme:** System, Light, Dark, Blue night, Mint or Graphite (Settings) — the same family of themes as iOS Panic Reader.
 - **Transfer settings:** Settings → "Save to file…" writes Wi‑Fi networks, language, region, modes and theme into a single `.json`. Optionally it also includes Wi‑Fi passwords, the supervision key and device history. On another computer: "Load from file…". Passwords in the file are not encrypted.
 - **Journal:** every entry has a time, device and level. Filters: main, errors only, detailed (with technical error info). Daily logs are saved to the `logs` folder in the data directory and kept for 30 days. "Export to file" collects the whole journal and device history into one text file (for your own archive). "For sharing (no numbers)" does the same but hides serial numbers, IMEI and UDID and leaves out the history — that file is safe to send for diagnosis.
