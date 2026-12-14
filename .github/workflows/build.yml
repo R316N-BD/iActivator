@@ -1,7 +1,8 @@
-# Builds iActivator for Windows on GitHub's machines.
-# Run it from the repository's Actions tab ("Run workflow"); the results appear as artifacts.
-# macOS is built locally on a Mac (see build_mac.sh): GitHub's Apple Silicon runners are not
-# available to this account and the Intel runners never pick the job up, so no macOS job here.
+# Builds iActivator for Windows and macOS on GitHub's machines.
+# Run it from the repository's Actions tab ("Run workflow"); the results appear as artifacts
+# and, on both workflow_dispatch and a v* tag, in a DRAFT release.
+# macOS is built on an Intel runner (macos-13) so the .app runs on both Intel Macs and, via
+# Rosetta, Apple Silicon. build_mac.sh stays for building locally on a Mac.
 name: build
 on:
   workflow_dispatch:
@@ -41,12 +42,35 @@ jobs:
             dist/iActivator-windows-setup.exe
             dist/iActivator-windows-portable.zip
 
+  build-macos:
+    # Intel runner: the resulting .app runs on Intel Macs and on Apple Silicon via Rosetta.
+    runs-on: macos-13
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt -c constraints.txt
+      - name: Tests
+        run: python -m unittest discover tests
+      - name: Build
+        run: python build.py
+      - name: Package (ditto keeps the executable bit and symlinks the app needs to launch)
+        run: cd dist && ditto -c -k --keepParent iActivator.app iActivator-macos.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: iActivator-macOS
+          path: dist/iActivator-macos.zip
+
   # Create the GitHub Release as a DRAFT: neither users nor the app's update check see it
   # until "Publish release" is pressed on GitHub, so the files can be tried first.
   # The macOS archive is built locally and attached to the draft by hand; a draft already
   # carrying one keeps it across re-runs (missing files do not fail the upload).
   release:
-    needs: build-windows
+    needs: [build-windows, build-macos]
+    # Still publish the draft if the macOS job fails or is skipped, as long as Windows built;
+    # the macOS archive can then be attached by hand (fail_on_unmatched_files is false below).
+    if: always() && needs.build-windows.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -69,3 +93,4 @@ jobs:
           files: |
             artifacts/**/iActivator-windows-setup.exe
             artifacts/**/iActivator-windows-portable.zip
+            artifacts/**/iActivator-macos.zip
