@@ -12,7 +12,7 @@
           --mono:ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
           --shadow:0 .5px 1px #00000010, 0 8px 22px -8px #3a271a1f; --shadow-pop:0 14px 44px -10px #2a1c1238; }
   /* Theme: "auto" follows the system; data-theme on <html> forces light or dark. */
-  :root[data-theme=dark] { color-scheme:dark; --bg:#19161400; --bg:#1a1613; --side:#221d19; --card:#26211d; --text:#f3eee9; --muted:#a69b90; --line:#352e28; --field:#2e2823;
+  :root[data-theme=dark] { color-scheme:dark; --bg:#1a1613; --side:#221d19; --card:#26211d; --text:#f3eee9; --muted:#a69b90; --line:#352e28; --field:#2e2823;
           --accent:#f4784a; --accent-ink:#f98a5e; --accent-soft:#f4784a26; --brand:#f4784a; --brand-soft:#f4784a26;
           --danger:#ff6b5e; --good:#30d158; --warn:#ff9f0a; --mono:ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
           --shadow:none; --shadow-pop:0 16px 50px -10px #00000070; }
@@ -26,7 +26,8 @@
   :root[data-theme=graphite] { color-scheme:dark; --bg:#141414; --side:#181818; --card:#1e1e1e; --text:#f5f5f5; --muted:#a3a3a3; --line:#2c2c2c;
           --field:#262626; --accent:#f59e0b; --accent-soft:#f59e0b2b; --on-accent:#111; --danger:#f87171; --good:#4ade80; --warn:#fbbf24; --shadow:none; }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme=light]) { color-scheme:dark; --bg:#161618; --side:#1e1e21; --card:#232326; --text:#f5f5f7; --muted:#98989d; --bg:#1a1613; --side:#221d19; --card:#26211d; --text:#f3eee9; --muted:#a69b90; --line:#352e28; --field:#2e2823;
+    /* "auto" only: an explicitly chosen theme (dark/night/mint/graphite/light) must win over the system, so match only when NO theme is set. */
+    :root:not([data-theme]) { color-scheme:dark; --bg:#1a1613; --side:#221d19; --card:#26211d; --text:#f3eee9; --muted:#a69b90; --line:#352e28; --field:#2e2823;
             --accent:#f4784a; --accent-ink:#f98a5e; --accent-soft:#f4784a26; --brand:#f4784a; --brand-soft:#f4784a26; --danger:#ff6b5e; --good:#30d158; --warn:#ff9f0a;
             --mono:ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; --shadow:none; --shadow-pop:0 16px 50px -10px #00000070; }
   }
