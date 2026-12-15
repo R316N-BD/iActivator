@@ -917,6 +917,7 @@
       <h2><span class="sp">Драйвер Apple (Windows)</span><button id="driverCheck"><svg><use href="#i-refresh"/></svg>Проверить</button></h2>
       <p class="hint" style="margin-top:0">Без драйвера Apple программа не видит iPhone. Здесь его можно проверить и исправить.</p>
       <div id="driverStatus" class="empty"></div>
+      <div id="driverConflict" class="hint" style="display:none;color:var(--warn);margin-top:6px"></div>
       <div class="row" id="driverActions" style="gap:8px;flex-wrap:wrap;margin-top:8px"></div>
       <div id="driverResult" class="hint"></div>
     </div>
@@ -1454,6 +1455,7 @@ const T_EN = {
   "Перезапустить службу Apple": "Restart the Apple service",
   "Переустановить драйвер iPhone": "Reinstall the iPhone driver",
   "Запустить от имени администратора": "Restart as administrator",
+  "запущен и перехватывает iPhone — закройте его (и из трея), затем переподключите кабель.": "is running and is holding the iPhone — close it (also in the tray), then reconnect the cable.",
   "Перезапускаю с правами администратора…": "Restarting with administrator rights…",
   "Windows попросит разрешение администратора. Продолжить?": "Windows will ask for administrator permission. Continue?",
   "Открываю Microsoft Store…": "Opening the Microsoft Store…",
@@ -1789,6 +1791,7 @@ const T_UK = {
   "Проверяю драйвер…": "Перевіряю драйвер…",
   "Установить Apple Devices": "Встановити Apple Devices",
   "Запустить от имени администратора": "Запустити від імені адміністратора",
+  "запущен и перехватывает iPhone — закройте его (и из трея), затем переподключите кабель.": "запущено й перехоплює iPhone — закрийте його (і з трея), потім перепідключіть кабель.",
   "Перезапускаю с правами администратора…": "Перезапускаю з правами адміністратора…",
   "Перезапустить службу Apple": "Перезапустити службу Apple",
   "Переустановить драйвер iPhone": "Перевстановити драйвер iPhone",
@@ -2178,6 +2181,7 @@ const T_PL = {
   "Проверяю драйвер…": "Sprawdzam sterownik…",
   "Установить Apple Devices": "Zainstaluj Apple Devices",
   "Запустить от имени администратора": "Uruchom jako administrator",
+  "запущен и перехватывает iPhone — закройте его (и из трея), затем переподключите кабель.": "jest uruchomiony i przejmuje iPhone'a — zamknij go (również w zasobniku), a następnie podłącz kabel ponownie.",
   "Перезапускаю с правами администратора…": "Uruchamiam ponownie z uprawnieniami administratora…",
   "Перезапустить службу Apple": "Uruchom ponownie usługę Apple",
   "Переустановить драйвер iPhone": "Zainstaluj ponownie sterownik iPhone",
@@ -2622,6 +2626,7 @@ const T_ES = {
   "Проверяю драйвер…": "Comprobando el controlador…",
   "Установить Apple Devices": "Instalar Apple Devices",
   "Запустить от имени администратора": "Ejecutar como administrador",
+  "запущен и перехватывает iPhone — закройте его (и из трея), затем переподключите кабель.": "está en ejecución y retiene el iPhone: ciérralo (también en la bandeja) y vuelve a conectar el cable.",
   "Перезапускаю с правами администратора…": "Reiniciando con permisos de administrador…",
   "Перезапустить службу Apple": "Reiniciar el servicio de Apple",
   "Переустановить драйвер iPhone": "Reinstalar el controlador del iPhone",
@@ -3066,6 +3071,7 @@ const T_DE = {
   "Проверяю драйвер…": "Treiber wird geprüft…",
   "Установить Apple Devices": "Apple Devices installieren",
   "Запустить от имени администратора": "Als Administrator ausführen",
+  "запущен и перехватывает iPhone — закройте его (и из трея), затем переподключите кабель.": "läuft und belegt das iPhone — schließe es (auch im Infobereich) und schließe das Kabel erneut an.",
   "Перезапускаю с правами администратора…": "Als Administrator neu starten…",
   "Перезапустить службу Apple": "Apple-Dienst neu starten",
   "Переустановить драйвер iPhone": "iPhone-Treiber neu installieren",
@@ -3564,6 +3570,13 @@ function renderDriver() {
   // A fix needs administrator rights, but the app is not elevated: offer a one-click restart as
   // administrator — the in-app repair then runs reliably, without the UAC prompt that tends to fail.
   const needsAdmin = r && (r.fix === "restart" || r.fix === "reinstall") && r.facts && r.facts.admin === false;
+  // A device-grabbing tool (3uTools, iMazing…) is running: it holds the phone so the Apple
+  // service — and iActivator — can't see it. This is the usual "other program sees it, mine
+  // doesn't" cause, so say it plainly.
+  $("driverConflict").innerHTML = (r && r.conflicts && r.conflicts.length)
+    ? `⚠️ ${esc(r.conflicts.join(", "))} ${T("запущен и перехватывает iPhone — закройте его (и из трея), затем переподключите кабель.")}`
+    : "";
+  $("driverConflict").style.display = (r && r.conflicts && r.conflicts.length) ? "" : "none";
   let html = "";
   if (needsAdmin) html += `<button data-fix="elevate" class="primary">${esc(T("Запустить от имени администратора"))}</button>`;
   html += Object.keys(DRIVER_FIX).map(a =>
@@ -3599,6 +3612,7 @@ async function fixDriver(action) {
 
 // One device poll at a time: if the Apple service is slow, polls must not pile up.
 let devicePoll = null;
+let emptyStreak = 0;  // consecutive empty polls, for the grace period below
 function pollDevices(full) {
   if (devicePoll) return devicePoll;
   devicePoll = _pollDevices(full).finally(() => { devicePoll = null; });
@@ -3608,6 +3622,11 @@ async function _pollDevices(full) {
   let res;
   try { res = await api("/api/devices" + (full ? "?full=1" : "")); } catch { return; }
   if (res.error) { driverHint(true); return; }
+  // Grace period: ignore a single empty poll while a phone was just showing, so a momentary
+  // Apple-service blip (right after plug-in, or while 3uTools polls the same device) doesn't
+  // flash "No device". The backend already retries ~1 s; this smooths the UI on top of that.
+  if (!res.length && known.size && emptyStreak < 1) { emptyStreak++; return; }
+  emptyStreak = res.length ? 0 : emptyStreak + 1;
   driverHint(!res.length);
   const cur = $("device").value;
   const freshAll = res.filter(d => !known.has(d.serial));

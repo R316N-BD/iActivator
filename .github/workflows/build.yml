@@ -57,6 +57,15 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           path: artifacts
+      # SHA-256 checksums so anyone can verify a download wasn't tampered with
+      # (certutil -hashfile <file> SHA256 on Windows, shasum -a 256 <file> on macOS).
+      - name: Checksums
+        run: |
+          : > SHA256SUMS.txt
+          for f in $(find artifacts -type f \( -name '*.exe' -o -name '*.zip' \) | sort); do
+            ( cd "$(dirname "$f")" && sha256sum "$(basename "$f")" ) >> "$GITHUB_WORKSPACE/SHA256SUMS.txt"
+          done
+          cat SHA256SUMS.txt
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.ver.outputs.v }}
@@ -69,3 +78,4 @@ jobs:
           files: |
             artifacts/**/iActivator-windows-setup.exe
             artifacts/**/iActivator-windows-portable.zip
+            SHA256SUMS.txt

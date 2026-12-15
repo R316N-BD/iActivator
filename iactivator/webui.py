@@ -921,7 +921,7 @@ def _driver_status() -> dict:
     verdict = driver.diagnose(facts)
     STATE.log(t("Драйвер Apple: {message}", message=verdict["message"]),
               level={"ok": "debug", "warn": "warn", "bad": "warn"}[verdict["level"]])
-    return {"supported": driver.supported(), **verdict, "facts": facts}
+    return {"supported": driver.supported(), "conflicts": driver.running_conflicts(), **verdict, "facts": facts}
 
 
 THEME_NAMES = {"auto": "как в системе", "light": "светлая", "dark": "тёмная",

@@ -119,6 +119,37 @@ def _usb_devices() -> Optional[list[dict]]:
              "id": r.get("InstanceId") or "", "problem": r.get("Problem") or ""} for r in rows]
 
 
+# Tools that ship their own iPhone USB driver and, while running, grab the device so Apple's
+# service (and therefore iActivator) can't see it. Process name (lower-case) -> display name.
+_CONFLICT_PROCESSES = {
+    "3utools.exe": "3uTools", "3u.exe": "3uTools", "3udaemon.exe": "3uTools",
+    "imazing.exe": "iMazing", "imazing2.exe": "iMazing", "anytrans.exe": "AnyTrans",
+}
+
+
+def _match_conflicts(tasklist_output: str) -> list[str]:
+    """Pure: distinct display names whose process appears in a tasklist dump. Tested off Windows."""
+    out = (tasklist_output or "").lower()
+    found: list[str] = []
+    for proc, name in _CONFLICT_PROCESSES.items():
+        if proc in out and name not in found:
+            found.append(name)
+    return found
+
+
+def running_conflicts() -> list[str]:
+    """Names of known device-grabbing tools currently running (Windows). When the iPhone is
+    invisible to iActivator but visible elsewhere, one of these is the usual reason."""
+    if not supported():
+        return []
+    try:
+        out = subprocess.run(["tasklist", "/fo", "csv", "/nh"], capture_output=True, text=True,
+                             timeout=8, creationflags=_NO_WINDOW).stdout
+    except Exception:
+        return []
+    return _match_conflicts(out)
+
+
 def collect(mux_devices: Optional[int]) -> dict:
     """Everything diagnose() needs. mux_devices: iPhones the Apple service reports (None if unknown)."""
     if not supported():

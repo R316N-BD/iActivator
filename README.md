@@ -137,6 +137,8 @@ The app will not activate an iPhone with Activation Lock (iCloud) enabled: the o
 
 The interface opens in its own window (WebKit on Mac, Edge WebView2 on Windows). On Windows the built-in browser runs more economically (lower RAM), the close button minimizes to the tray, and Settings → Startup has a "Launch with Windows" option. On macOS there are "Show window" and "Quit" items in the menu bar. The window fits the screen (no overflow at 125–150% scaling) and remembers its size and position.
 
+**Verify your download (optional).** Each release has a `SHA256SUMS.txt`. Compare the hash of the file you downloaded against the one listed there — Windows: `certutil -hashfile iActivator-windows-setup.exe SHA256`; macOS: `shasum -a 256 iActivator-macos.zip`. If the hashes match, the file is exactly what the build produced.
+
 ## Important
 - The supervisor key is stored in `%APPDATA%\iActivator` (Windows) or `~/Library/Application Support/iActivator` (Mac). If you lose it, the iPhone must be erased before applying settings again.
 - If the iPhone already has a configuration from 3uTools or another computer, press "Erase device" first.

@@ -178,6 +178,19 @@ class AdminAndDirectRun(unittest.TestCase):
         facts = driver.collect(None)
         self.assertFalse(facts.get("windows"))   # off Windows: not applicable
 
+    def test_running_conflicts_off_windows_is_empty(self):
+        if sys.platform != "win32":
+            self.assertEqual(driver.running_conflicts(), [])
+
+    def test_match_conflicts_finds_3utools_once(self):
+        out = ('"3uTools.exe","1234","Console","1","120 K"\n'
+               '"3uDaemon.exe","1235","Console","1","20 K"\n'
+               '"explorer.exe","9","Console","1","40 K"\n')
+        self.assertEqual(driver._match_conflicts(out), ["3uTools"])  # two 3uTools processes, one name
+
+    def test_match_conflicts_empty_when_none_present(self):
+        self.assertEqual(driver._match_conflicts('"explorer.exe","9","Console","1","40 K"'), [])
+
 
 if __name__ == "__main__":
     unittest.main()
