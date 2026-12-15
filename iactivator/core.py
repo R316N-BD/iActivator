@@ -343,19 +343,37 @@ async def device(serial: str):
         await CONNECTIONS.give(serial, lockdown)
 
 
-async def connected_serials() -> list[str]:
+async def _list_usb_devices(attempts: int = 4, delay: float = 0.35) -> list:
+    """USB devices from the Apple service, retried briefly on a transient error.
+
+    The service (usbmuxd / Apple Mobile Device Service) sometimes refuses or drops the
+    enumeration for a moment — a race right after the iPhone is plugged in, or while another
+    tool (3uTools, iTunes) is polling the same device. A single failed call used to surface as
+    "no device" even though the phone was right there and other programs could see it. Retrying
+    a few times over ~1 s rides over those blips. An *empty* list is returned at once (no phone
+    plugged in), so an idle poll stays fast; only an exception is retried."""
     _ensure_backend()
-    serials = [d.serial for d in await usbmux.list_devices() if d.connection_type == "USB"]
+    last: Exception | None = None
+    for i in range(attempts):
+        try:
+            return [d for d in await usbmux.list_devices() if d.connection_type == "USB"]
+        except Exception as e:  # service busy / momentary disconnect: give it another moment
+            last = e
+            if i < attempts - 1:
+                await asyncio.sleep(delay)
+    assert last is not None
+    raise last
+
+
+async def connected_serials() -> list[str]:
+    serials = [d.serial for d in await _list_usb_devices()]
     await CONNECTIONS.tidy(serials)  # polled every few seconds by the window
     return serials
 
 
 async def list_devices() -> list[DeviceInfo]:
-    _ensure_backend()
     result = []
-    for dev in await usbmux.list_devices():
-        if dev.connection_type != "USB":
-            continue
+    for dev in await _list_usb_devices():
         try:
             lockdown = await create_using_usbmux(serial=dev.serial, autopair=False)
             v = lockdown.all_values
