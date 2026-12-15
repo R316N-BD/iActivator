@@ -584,6 +584,26 @@ class Handler(BaseHTTPRequestHandler):
             if action in ("restart", "reinstall"):
                 STATE.labels = {}  # re-read device names once the driver is back
             return self._send(200, res)
+        if self.path == "/api/driver/elevate":
+            if driver.is_admin():
+                return self._send(200, {"ok": True, "already": True})
+            # Free the single-instance lock BEFORE the elevated copy starts, so it can bind the
+            # handshake port and show its own window instead of deferring to this (dying) one.
+            try:
+                single.release()
+            except Exception:
+                pass
+            res = driver.relaunch_as_admin()
+            if res.get("ok"):
+                STATE.log(t("Перезапуск iActivator с правами администратора…"))
+
+                def _quit_for_elevation() -> None:
+                    import os
+                    time.sleep(0.3)  # let the HTTP reply reach the window first
+                    os._exit(0)      # the elevated copy is already starting and will take over
+
+                threading.Thread(target=_quit_for_elevation, daemon=True).start()
+            return self._send(200, res)
         if self.path == "/api/report/github":
             open_url(_github_issue_url(str(d.get("note") or "")))
             return self._send(200, {"ok": True})

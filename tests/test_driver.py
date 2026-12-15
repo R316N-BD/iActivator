@@ -154,5 +154,30 @@ class Scripts(unittest.TestCase):
         self.assertIn("-StartupType Automatic -ErrorAction SilentlyContinue", driver.RESTART_SCRIPT)
 
 
+class AdminAndDirectRun(unittest.TestCase):
+    def test_is_admin_false_off_windows(self):
+        # Pure check: off Windows there is no separate driver and no elevation.
+        if sys.platform != "win32":
+            self.assertFalse(driver.is_admin())
+
+    def test_build_direct_cmd_runs_the_script_from_a_file(self):
+        cmd = driver.build_direct_cmd(Path("C:/Temp/Игорь/run.ps1"))
+        self.assertEqual(cmd[0], "powershell")
+        self.assertIn("-File", cmd)
+        self.assertEqual(cmd[-1], str(Path("C:/Temp/Игорь/run.ps1")))
+        self.assertNotIn("-Verb", cmd)          # no RunAs: already elevated
+        self.assertNotIn("RunAs", " ".join(cmd))
+
+    def test_relaunch_as_admin_off_windows_is_refused(self):
+        if sys.platform != "win32":
+            r = driver.relaunch_as_admin()
+            self.assertIn("error", r)
+            self.assertNotIn("ok", r)
+
+    def test_collect_reports_admin_flag_off_windows(self):
+        facts = driver.collect(None)
+        self.assertFalse(facts.get("windows"))   # off Windows: not applicable
+
+
 if __name__ == "__main__":
     unittest.main()

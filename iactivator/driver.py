@@ -16,6 +16,7 @@ tested on any system. macOS has the driver built in: nothing to check there.
 from __future__ import annotations
 
 import base64
+import ctypes
 import json
 import os
 import socket
@@ -40,6 +41,17 @@ _NO_WINDOW = 0x08000000  # CREATE_NO_WINDOW: no console flashing on screen
 
 def supported() -> bool:
     return sys.platform == "win32"
+
+
+def is_admin() -> bool:
+    """True when iActivator itself already runs with administrator rights. Then the driver
+    repair can run in place, with no second UAC prompt (the prompt is what tends to fail)."""
+    if not supported():
+        return False
+    try:
+        return bool(ctypes.windll.shell32.IsUserAnAdmin())  # type: ignore[attr-defined]
+    except Exception:
+        return False
 
 
 # ---------------------------------------------------------------------------
@@ -119,6 +131,7 @@ def collect(mux_devices: Optional[int]) -> dict:
         "mux": _mux_reachable() if kind else False,
         "mux_devices": mux_devices,
         "usb": _usb_devices(),
+        "admin": is_admin(),
     }
 
 
@@ -225,6 +238,14 @@ def build_launcher(elevated_script: str) -> list[str]:
     return ["powershell", "-NoProfile", "-NonInteractive", "-Command", outer]
 
 
+def build_direct_cmd(script_path: Path) -> list[str]:
+    """Run the repair script in place, without a second RunAs/UAC step. Used only when the app
+    already has administrator rights — the script is read from a file, which (unlike a base64
+    -EncodedCommand) antivirus tools rarely block."""
+    return ["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+            "-File", str(script_path)]
+
+
 def _interpret_result(lines: list[str], stderr: str = "", returncode: Optional[int] = None) -> dict:
     """Turn the elevated script's result file (and the launcher's exit code / stderr) into a
     verdict. Pure, so the parsing can be tested without Windows."""
@@ -250,17 +271,29 @@ def _interpret_result(lines: list[str], stderr: str = "", returncode: Optional[i
                 "антивирус. Отключите антивирус на время, перезагрузите компьютер и повторите; если "
                 "не поможет — установите «Apple Devices» из Microsoft Store вручную.")
     else:
-        msg = t("Не удалось запустить восстановление драйвера с правами администратора. "
-                "Перезагрузите компьютер и повторите; если не поможет — установите «Apple "
-                "Devices» из Microsoft Store вручную и переподключите iPhone.")
+        msg = t("Не удалось получить права администратора для починки драйвера. Закройте iActivator "
+                "и запустите его от имени администратора (правый клик по значку → «Запуск от имени "
+                "администратора»), затем повторите. Если не поможет — перезагрузите компьютер или "
+                "установите «Apple Devices» из Microsoft Store вручную и переподключите iPhone.")
     return {"error": msg, "log": log + diag}
 
 
 def _run_elevated(body: str, timeout: int = 300) -> dict:
-    result_file = Path(tempfile.mkdtemp(prefix="iactivator-driver-")) / "result.txt"
+    work = Path(tempfile.mkdtemp(prefix="iactivator-driver-"))
+    result_file = work / "result.txt"
+    script = build_elevated_script(body, result_file)
+    if is_admin():
+        # Already elevated: run the script directly, so there is no second UAC prompt to fail on.
+        script_file = work / "run.ps1"
+        try:
+            script_file.write_text(script, encoding="utf-8-sig")
+        except OSError:
+            return {"error": t("Не удалось подготовить операцию. Перезагрузите компьютер и повторите.")}
+        cmd = build_direct_cmd(script_file)
+    else:
+        cmd = build_launcher(script)
     try:
-        proc = subprocess.run(build_launcher(build_elevated_script(body, result_file)),
-                              capture_output=True, text=True, timeout=timeout, creationflags=_NO_WINDOW)
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, creationflags=_NO_WINDOW)
     except subprocess.TimeoutExpired:
         return {"error": t("Windows не завершил операцию вовремя. Перезагрузите компьютер и повторите.")}
     if proc.returncode == 5:
@@ -270,6 +303,28 @@ def _run_elevated(body: str, timeout: int = 300) -> dict:
     except OSError:
         lines = []
     return _interpret_result(lines, proc.stderr or "", proc.returncode)
+
+
+def relaunch_as_admin() -> dict:
+    """Restart iActivator with administrator rights (Windows). Returns {"ok": True} once Windows
+    has accepted the elevation and the new elevated process is starting — the caller then releases
+    the single-instance lock and quits this copy so the elevated one can take over."""
+    if not supported():
+        return {"error": t("Доступно только на Windows.")}
+    if is_admin():
+        return {"ok": True, "already": True}
+    try:
+        exe = sys.executable
+        if getattr(sys, "frozen", False):  # packaged .exe: re-run it with the same arguments
+            params = subprocess.list2cmdline(sys.argv[1:])
+        else:                               # running from source: re-run python with the script path
+            params = subprocess.list2cmdline([os.path.abspath(sys.argv[0]), *sys.argv[1:]])
+        ret = ctypes.windll.shell32.ShellExecuteW(None, "runas", exe, params or None, None, 1)  # type: ignore[attr-defined]
+        if int(ret) <= 32:  # <=32 is an error (e.g. 5 = the user declined the UAC prompt)
+            return {"error": t("Windows не дал прав администратора — запрос отклонён.")}
+        return {"ok": True}
+    except Exception as e:  # pragma: no cover - needs Windows
+        return {"error": t("Не удалось перезапустить от имени администратора: {e}", e=str(e)[:200])}
 
 
 def open_store() -> dict:

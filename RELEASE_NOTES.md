@@ -22,5 +22,7 @@ If you are already on 3.0.4 or later, the in-app update installs itself and keep
 
 ### Fixes
 - **Updates in one place, with honest messages.** The update check and install now live together on the About page. Instead of a misleading "no internet", you get the real reason — no connection, a secure-connection/date-and-time problem, or GitHub temporarily rate-limiting requests (often a VPN) — and a **"Retry"** button.
+- **Theme switching on dark-mode systems.** On a computer set to the dark system theme, choosing Dark, Blue night, Mint or Graphite showed the same background — only "Light" changed anything — because the system-dark style overrode the chosen theme. Each theme now applies correctly.
+- **Apple-driver repair on Windows works reliably.** When the iPhone shows up for other tools but not for iActivator, the built-in Apple-driver repair sometimes failed to get administrator rights and did nothing. The Settings → Apple driver section now offers a one-click **"Restart as administrator"**, and when the app already runs as administrator the repair runs directly, without the extra prompt that used to fail.
 
 iActivator activates and sets up iPhones through Apple's servers. It does not bypass iCloud Activation Lock.

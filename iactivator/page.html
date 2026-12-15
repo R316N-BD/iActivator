@@ -1453,6 +1453,8 @@ const T_EN = {
   "Установить Apple Devices": "Install Apple Devices",
   "Перезапустить службу Apple": "Restart the Apple service",
   "Переустановить драйвер iPhone": "Reinstall the iPhone driver",
+  "Запустить от имени администратора": "Restart as administrator",
+  "Перезапускаю с правами администратора…": "Restarting with administrator rights…",
   "Windows попросит разрешение администратора. Продолжить?": "Windows will ask for administrator permission. Continue?",
   "Открываю Microsoft Store…": "Opening the Microsoft Store…",
   "Выполняю… это может занять минуту.": "Working… this can take a minute.",
@@ -1786,6 +1788,8 @@ const T_UK = {
   "Без драйвера Apple программа не видит iPhone. Здесь его можно проверить и исправить.": "Без драйвера Apple програма не бачить iPhone. Тут його можна перевірити й виправити.",
   "Проверяю драйвер…": "Перевіряю драйвер…",
   "Установить Apple Devices": "Встановити Apple Devices",
+  "Запустить от имени администратора": "Запустити від імені адміністратора",
+  "Перезапускаю с правами администратора…": "Перезапускаю з правами адміністратора…",
   "Перезапустить службу Apple": "Перезапустити службу Apple",
   "Переустановить драйвер iPhone": "Перевстановити драйвер iPhone",
   "Windows попросит разрешение администратора. Продолжить?": "Windows попросить дозвіл адміністратора. Продовжити?",
@@ -2173,6 +2177,8 @@ const T_PL = {
   "Без драйвера Apple программа не видит iPhone. Здесь его можно проверить и исправить.": "Bez sterownika Apple program nie widzi iPhone. Tutaj można go sprawdzić i naprawić.",
   "Проверяю драйвер…": "Sprawdzam sterownik…",
   "Установить Apple Devices": "Zainstaluj Apple Devices",
+  "Запустить от имени администратора": "Uruchom jako administrator",
+  "Перезапускаю с правами администратора…": "Uruchamiam ponownie z uprawnieniami administratora…",
   "Перезапустить службу Apple": "Uruchom ponownie usługę Apple",
   "Переустановить драйвер iPhone": "Zainstaluj ponownie sterownik iPhone",
   "Windows попросит разрешение администратора. Продолжить?": "Windows poprosi o uprawnienia administratora. Kontynuować?",
@@ -2615,6 +2621,8 @@ const T_ES = {
   "Без драйвера Apple программа не видит iPhone. Здесь его можно проверить и исправить.": "Sin el controlador de Apple, el programa no ve el iPhone. Aquí puedes comprobarlo y repararlo.",
   "Проверяю драйвер…": "Comprobando el controlador…",
   "Установить Apple Devices": "Instalar Apple Devices",
+  "Запустить от имени администратора": "Ejecutar como administrador",
+  "Перезапускаю с правами администратора…": "Reiniciando con permisos de administrador…",
   "Перезапустить службу Apple": "Reiniciar el servicio de Apple",
   "Переустановить драйвер iPhone": "Reinstalar el controlador del iPhone",
   "Windows попросит разрешение администратора. Продолжить?": "Windows pedirá permiso de administrador. ¿Continuar?",
@@ -3057,6 +3065,8 @@ const T_DE = {
   "Без драйвера Apple программа не видит iPhone. Здесь его можно проверить и исправить.": "Ohne Apple-Treiber erkennt das Programm das iPhone nicht. Hier kannst du ihn prüfen und reparieren.",
   "Проверяю драйвер…": "Treiber wird geprüft…",
   "Установить Apple Devices": "Apple Devices installieren",
+  "Запустить от имени администратора": "Als Administrator ausführen",
+  "Перезапускаю с правами администратора…": "Als Administrator neu starten…",
   "Перезапустить службу Apple": "Apple-Dienst neu starten",
   "Переустановить драйвер iPhone": "iPhone-Treiber neu installieren",
   "Windows попросит разрешение администратора. Продолжить?": "Windows fragt nach Administratorrechten. Fortfahren?",
@@ -3551,11 +3561,25 @@ function renderDriver() {
   const r = driverLast;
   $("driverStatus").className = r ? ({ ok: "good", warn: "warn", bad: "bad" }[r.level] || "") : "empty";
   $("driverStatus").textContent = r ? r.message : T("Нажмите «Проверить».");
-  $("driverActions").innerHTML = Object.keys(DRIVER_FIX).map(a =>
-    `<button data-fix="${a}"${r && r.fix === a ? ' class="primary"' : ""}>${esc(T(DRIVER_FIX[a]))}</button>`).join("");
+  // A fix needs administrator rights, but the app is not elevated: offer a one-click restart as
+  // administrator — the in-app repair then runs reliably, without the UAC prompt that tends to fail.
+  const needsAdmin = r && (r.fix === "restart" || r.fix === "reinstall") && r.facts && r.facts.admin === false;
+  let html = "";
+  if (needsAdmin) html += `<button data-fix="elevate" class="primary">${esc(T("Запустить от имени администратора"))}</button>`;
+  html += Object.keys(DRIVER_FIX).map(a =>
+    `<button data-fix="${a}"${(r && r.fix === a && !needsAdmin) ? ' class="primary"' : ""}>${esc(T(DRIVER_FIX[a]))}</button>`).join("");
+  $("driverActions").innerHTML = html;
   $("driverActions").querySelectorAll("button").forEach(b => b.onclick = () => fixDriver(b.dataset.fix));
 }
 async function fixDriver(action) {
+  if (action === "elevate") {
+    $("driverResult").textContent = T("Перезапускаю с правами администратора…");
+    let res = {};
+    try { res = await api("/api/driver/elevate", {}); } catch { res = {}; }
+    if (res.error) $("driverResult").textContent = res.error;
+    else if (res.already) { await checkDriver(); }  // was already admin — just re-check
+    return;  // on success the app restarts elevated; nothing more to do here
+  }
   if (action !== "install" && !confirm(T("Windows попросит разрешение администратора. Продолжить?"))) return;
   const btns = $("driverActions").querySelectorAll("button");
   btns.forEach(b => b.disabled = true);
