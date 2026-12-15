@@ -36,6 +36,7 @@ Activate and set up an iPhone over USB in one click — activation, language, re
 - [Updates](#updates)
 - [Download & build](#download--build)
 - [Important](#important)
+- [Is this "AI slop"?](#is-this-ai-slop)
 - [Related projects](#related-projects)
 - [License](#license)
 
@@ -140,6 +141,17 @@ The interface opens in its own window (WebKit on Mac, Edge WebView2 on Windows).
 - The supervisor key is stored in `%APPDATA%\iActivator` (Windows) or `~/Library/Application Support/iActivator` (Mac). If you lose it, the iPhone must be erased before applying settings again.
 - If the iPhone already has a configuration from 3uTools or another computer, press "Erase device" first.
 - The app does **not** bypass iCloud Activation Lock: it's for your own or already-reset devices.
+
+## Is this "AI slop"?
+
+Fair question — it's written with AI assistance, and then held to normal standards:
+
+- **It's open source (MIT).** Every line is here to read, and you can build it yourself from source. Nothing is hidden and nothing is obfuscated.
+- **It's tested.** The repo ships 200+ automated tests covering activation, device parsing across iPhone models and iOS versions, the PDF reports and the Windows driver logic; changes are reviewed and run before a release.
+- **It's honest about what it can't do.** It does **not** bypass iCloud Activation Lock, MDM or supervision — a locked phone stays locked, and the app says so. It talks to the iPhone through Apple's own activation channel (the open-source [`pymobiledevice3`](https://github.com/doronz88/pymobiledevice3) library), the same way iTunes/Finder do.
+- **No ads, no telemetry, no paid "unlock".** It sends nothing about you anywhere; if you ever sign in to clear your *own* iCloud lock, that goes straight to Apple.
+
+If "AI slop" means a tool that promises magic and quietly phones home, this is the opposite. Read the code and decide for yourself.
 
 ## Related projects
 
