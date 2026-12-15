@@ -65,6 +65,28 @@ def model_name(product_type: Optional[str]) -> str:
     return IPHONES.get(product_type or "") or IPADS.get(product_type or "", product_type or "iPhone")
 
 
+# The market an iPhone was made for, from the region code in its part number (lockdown
+# "RegionInfo", e.g. "LL/A"). Only widely-agreed codes are mapped; anything else shows the
+# raw code, so a guess is never presented as fact. Names are English, like the region list.
+REGION_CODES = {
+    "LL": "USA", "LZ": "Latin America", "LA": "Latin America", "BR": "Brazil",
+    "C": "Canada", "CL": "Canada", "CH": "China (mainland)", "ZP": "Hong Kong / Macao",
+    "KH": "South Korea", "J": "Japan", "TA": "Taiwan", "TH": "Thailand", "MY": "Malaysia",
+    "X": "Australia / New Zealand", "ZA": "South Africa", "B": "UK / Ireland",
+    "F": "France", "IP": "Italy", "Y": "Spain", "D": "Germany", "DN": "Germany / Austria",
+    "GR": "Greece", "CZ": "Czech Republic", "TU": "Turkey", "HN": "India", "AB": "UAE",
+}
+
+
+def region_name(region_info: Optional[str]) -> Optional[str]:
+    """Market name from a part-number region code ("LL/A" -> "USA"). None when the code is
+    unknown or missing, so the caller can fall back to showing the raw code."""
+    if not region_info:
+        return None
+    code = str(region_info).split("/")[0].strip().upper()
+    return REGION_CODES.get(code)
+
+
 def capacity_label(total_bytes: Optional[int]) -> Optional[str]:
     """Round the reported disk size up to the advertised one (a 256 GB iPhone reports ~255.9e9 bytes)."""
     if not total_bytes:

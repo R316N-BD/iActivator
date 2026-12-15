@@ -76,7 +76,7 @@ def _ensure_backend() -> None:
         if ACTIVATION_DRM_HANDSHAKE_URL is None: ACTIVATION_DRM_HANDSHAKE_URL = _ADRM
         if ACTIVATION_HEADERS is None: ACTIVATION_HEADERS = _AH
 
-from .models import capacity_label, model_name
+from .models import capacity_label, model_name, region_name
 
 Log = Callable[[str], None]
 
@@ -445,6 +445,8 @@ async def get_device_details(serial: str) -> dict:
             "imei": v.get("InternationalMobileEquipmentIdentity"),
             "imei2": v.get("InternationalMobileEquipmentIdentity2"),
             "activation": v.get("ActivationState"),
+            "region_code": v.get("RegionInfo"),          # e.g. "LL/A" — the market the phone was made for
+            "region_name": region_name(v.get("RegionInfo")),  # e.g. "USA", or None when the code is unknown
             "battery": None,
         }
         try:

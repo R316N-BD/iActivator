@@ -1208,6 +1208,7 @@ const T_EN = {
   "Язык и регион": "Language & region", "Язык": "Language",
   "Загрузить все языки, которые поддерживает iPhone": "Load every language the iPhone supports",
   "Все": "All", "Регион": "Region", "Часовой пояс": "Time zone", "24 ч": "24 h",
+  "Регион аппарата": "Device region",
   "Режим": "Mode", "Активировать": "Activate",
   "Через серверы Apple и интернет компьютера": "Through Apple's servers and the computer's internet",
   "Пропустить экраны настройки": "Skip the setup screens",
@@ -1555,6 +1556,7 @@ const T_UK = {
   "Язык и регион": "Мова і регіон", "Язык": "Мова",
   "Загрузить все языки, которые поддерживает iPhone": "Завантажити всі мови, які підтримує iPhone",
   "Все": "Усі", "Регион": "Регіон", "Часовой пояс": "Часовий пояс", "24 ч": "24 год",
+  "Регион аппарата": "Регіон апарата",
   "Режим": "Режим", "Активировать": "Активувати",
   "Через серверы Apple и интернет компьютера": "Через сервери Apple та інтернет комп'ютера",
   "Пропустить экраны настройки": "Пропустити екрани налаштування",
@@ -1943,6 +1945,7 @@ const T_PL = {
   "Язык и регион": "Język i region",
   "Язык": "Język",
   "Регион": "Region",
+  "Регион аппарата": "Region urządzenia",
   "Часовой пояс": "Strefa czasowa",
   "Режим": "Tryb",
   "Активировать": "Aktywuj",
@@ -2388,6 +2391,7 @@ const T_ES = {
   "Язык и регион": "Idioma y región",
   "Язык": "Idioma",
   "Регион": "Región",
+  "Регион аппарата": "Región del dispositivo",
   "Часовой пояс": "Zona horaria",
   "Режим": "Modo",
   "Активировать": "Activar",
@@ -2833,6 +2837,7 @@ const T_DE = {
   "Язык и регион": "Sprache und Region",
   "Язык": "Sprache",
   "Регион": "Region",
+  "Регион аппарата": "Geräteregion",
   "Часовой пояс": "Zeitzone",
   "Режим": "Modus",
   "Активировать": "Aktivieren",
@@ -3699,6 +3704,8 @@ async function loadInfo(record) {
   const items = [["Модель", esc(model), model], ["iOS", esc(d.ios && `${d.ios} (${d.build})`)], ["Серийный №", `<span class="mono">${esc(d.serial)}</span>`, d.serial],
                  ["IMEI", `<span class="mono">${esc(d.imei)}</span>`, d.imei], ["Активация", act]];
   if (d.imei2) items.splice(4, 0, ["IMEI 2", `<span class="mono">${esc(d.imei2)}</span>`, d.imei2]);
+  // The market the phone was made for, from its part-number region code (e.g. LL/A = USA).
+  if (d.region_code) items.push(["Регион аппарата", d.region_name ? `${esc(d.region_name)} <small class="empty">(${esc(d.region_code)})</small>` : `<span class="mono">${esc(d.region_code)}</span>`, d.region_code]);
   const b = d.battery;
   if (b) {
     if (b.health != null) {

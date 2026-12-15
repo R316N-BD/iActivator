@@ -4,6 +4,9 @@
 
 If you are already on 3.0.4 or later, the in-app update installs itself and keeps your history and settings. On macOS the in-app update works as usual.
 
+### New in 3.1.1
+- **Device region.** The info panel now shows the market the iPhone was made for, read from its part-number region code (e.g. `LL/A` → USA). Unknown codes are shown as-is, so nothing is guessed.
+
 ### Fixed in 3.1.1
 - **Theme switching on dark-mode systems** — Dark / Blue night / Mint / Graphite now each apply correctly (before, on a dark Windows only "Light" changed the background).
 - **Apple-driver repair on Windows now works reliably** — a one-click **"Restart as administrator"**, and the repair runs directly when the app already has admin rights, instead of a prompt that could silently fail.
