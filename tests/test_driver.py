@@ -174,9 +174,13 @@ class AdminAndDirectRun(unittest.TestCase):
             self.assertIn("error", r)
             self.assertNotIn("ok", r)
 
-    def test_collect_reports_admin_flag_off_windows(self):
+    def test_collect_reports_platform_and_admin(self):
         facts = driver.collect(None)
-        self.assertFalse(facts.get("windows"))   # off Windows: not applicable
+        if sys.platform == "win32":
+            self.assertTrue(facts.get("windows"))
+            self.assertIn("admin", facts)        # admin flag is always present on Windows
+        else:
+            self.assertFalse(facts.get("windows"))  # off Windows: a separate driver is not applicable
 
     def test_running_conflicts_off_windows_is_empty(self):
         if sys.platform != "win32":
